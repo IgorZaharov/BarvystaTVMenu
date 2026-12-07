@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Картка: слайд-шоу</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&amp;family=Montserrat:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: {{w}}px; height: {{h}}px; box-sizing: border-box; position: relative; background: #2A2A27; border-radius: 24px; overflow: hidden; display: flex; flex-direction: column; font-family: Montserrat, system-ui, sans-serif; color: #F7F4F1">
+<div style="position: relative; height: {{photoH}}px; overflow: hidden; flex: none; background: #353531">
+<sc-for list="{{slides}}" as="s" hint-placeholder-count="3">
+<img src="{{s.img}}" alt="{{s.name}}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: {{s.op}}; transform: scale({{s.zoom}}); transition: opacity .9s ease, transform 7s linear">
+</sc-for>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 38%; background: linear-gradient(rgb(42 42 39 / 0), rgb(42 42 39 / .92))"></div>
+<div style="position: absolute; top: 18px; left: 18px; background: rgb(29 29 27 / .78); color: #F7F4F1; border-radius: 999px; padding: 7px 16px; font-size: 20px; font-weight: 600">{{title}}</div>
+</div>
+<img src="/_blob/244b6a6afc10d1e7daad6e548c22cccd" alt="Barvysta" style="position: absolute; right: 22px; top: {{logoTop}}px; width: 76px; height: 76px; border-radius: 50%; box-shadow: 0 0 0 5px #2A2A27, 0 8px 20px rgb(0 0 0 / .45)">
+<div style="position: relative; flex: 1; min-height: 0">
+<sc-for list="{{slides}}" as="s" hint-placeholder-count="3">
+<div style="position: absolute; inset: 0; padding: 18px 26px 0; opacity: {{s.op}}; transition: opacity .9s ease; display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: {{nameSize}}px; font-weight: 600; line-height: 1.12; padding-right: 84px">{{s.name}}</div>
+<div style="font-size: 19px; color: #B9B2AB">{{s.sub}}</div>
+<div style="display: flex; gap: 10px; margin-top: 6px; flex-wrap: wrap">
+<sc-for list="{{s.prices}}" as="p" hint-placeholder-count="1">
+<div style="display: flex; align-items: baseline; gap: 6px; background: #F0549A; color: #1D1D1B; border-radius: 12px; padding: 4px 14px">
+<span style="font-size: 16px; font-weight: 700">{{p.k}}</span>
+<span style="font-size: 32px; font-weight: 700; font-variant-numeric: tabular-nums">{{p.v}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; gap: 8px; padding: 0 26px 22px; flex: none">
+<sc-for list="{{dots}}" as="d" hint-placeholder-count="3">
+<div style="height: 8px; width: {{d.w}}px; border-radius: 4px; background: {{d.c}}; transition: width .5s ease, background .5s ease"></div>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"title":{"editor":"text","default":"Їжа"},"interval":{"editor":"int","default":6,"min":3,"max":20,"unit":"с"},"items":{"editor":null,"tsType":"Array<{name:string,sub:string,img:string,prices:Array<{k:string,v:number}>}>"},"w":{"editor":null,"default":456},"h":{"editor":null,"default":760},"photoH":{"editor":null,"default":480},"nameSize":{"editor":null,"default":34},"$preview":{"width":456,"height":760}}'>
+class Component extends DCLogic {
+  state = { i: 0 };
+  componentDidMount() {
+    this.reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const sec = Math.max(3, this.props.interval ?? 6);
+    this.timer = setInterval(() => this.setState((s) => ({ i: s.i + 1 })), sec * 1000);
+    this.forceUpdate();
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+  renderVals() {
+    const items = this.props.items ?? [
+      { name: 'Баварський хот-дог', sub: '', img: '/_blob/6a0c3e4207087a922cf9da4e171a0400', prices: [{ k: '', v: 90 }] },
+      { name: 'Бургер «Паніні гриль»', sub: 'Курка-бекон або курка-чедер', img: '/_blob/5a1e0c8095e964858d3aca5fed066471', prices: [{ k: '', v: 95 }] },
+      { name: 'Круасан з копченою куркою', sub: '', img: '/_blob/751c560aeb997e3981c28e7e399ee5aa', prices: [{ k: '', v: 90 }] },
+    ];
+    const n = Math.max(1, items.length);
+    const cur = this.state.i % n;
+    const photoH = this.props.photoH ?? 480;
+    return {
+      w: this.props.w ?? 456,
+      h: this.props.h ?? 760,
+      photoH,
+      logoTop: photoH - 40,
+      nameSize: this.props.nameSize ?? 34,
+      title: this.props.title ?? 'Їжа',
+      slides: items.map((s, j) => ({
+        ...s,
+        op: j === cur ? 1 : 0,
+        zoom: j === cur && !this.reduced ? 1.08 : 1,
+      })),
+      dots: items.map((_, j) => ({ w: j === cur ? 30 : 8, c: j === cur ? '#F0549A' : '#5A5A55' })),
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Сторінка «Зима, відео»</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&amp;family=Montserrat:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1920px; height: 1080px; box-sizing: border-box; background: #1D1D1B; color: #F7F4F1; font-family: Montserrat, system-ui, sans-serif; padding: 47px 72px; display: grid; grid-template-columns: 456px minmax(0, 1fr) 456px; gap: 48px; overflow: hidden">
+<dc-import name="Video" title="Латте-арт" videos="{{v1}}" w="{{456}}" h="{{986}}" hint-size="456px,986px"></dc-import>
+<section style="display: flex; flex-direction: column; gap: 24px; min-width: 0">
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px">
+<h1 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; font-size: 104px; line-height: .86; letter-spacing: -.01em">Зимове меню</h1>
+<div style="font-size: 22px; color: #B9B2AB; text-align: right; line-height: 1.35; padding-bottom: 4px">Лате, лимонади,<br>глінтвейн і пунш</div>
+</div>
+<dc-import name="Slides" title="Сезонне" items="{{winter}}" interval="{{6}}" w="{{768}}" h="{{868}}" photo-h="{{652}}" name-size="{{40}}" hint-size="768px,868px"></dc-import>
+</section>
+<dc-import name="Video" title="Свіжа випічка" videos="{{v2}}" w="{{456}}" h="{{986}}" hint-size="456px,986px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const B = '/_blob/';
+    const sml = (s, m, l) => [{ k: 'S', v: s }, { k: 'M', v: m }, { k: 'L', v: l }];
+    const one = (v) => [{ k: '', v }];
+    return {
+      v1: [B + '0dde336682a31e48b40685539623b31a'],
+      v2: [B + '9e4f7856c961c890030733fb9058ddc5'],
+      winter: [
+        { name: 'Лате попкорн', sub: 'Купаж, молоко бариста', img: B + '157ad83b42f1d4850bb055c8f52d0848', prices: sml(85, 95, 100) },
+        { name: 'Лате маршмелоу', sub: 'Купаж, молоко бариста', img: B + 'a1989a971934e9d4e53e926af8f535c4', prices: sml(85, 95, 100) },
+        { name: 'Лимонад мандарин-бузина', sub: '', img: B + '6f07f8eccdd8a5774bc0f2d3e88e6dba', prices: one(75) },
+        { name: 'Лимонад малина-імбир', sub: '', img: B + 'ddcf461f868925519ca51c7785d54bf4', prices: one(75) },
+        { name: 'Глінтвейн кавовий', sub: 'Безалкогольний', img: B + '74fa6831b1b05bb74c7d9a6a241618f5', prices: one(85) },
+        { name: 'Глінтвейн безалкогольний', sub: '', img: B + 'dd6774fe82909a19df490a8f1d6681f0', prices: one(75) },
+        { name: 'Яблучний пунш', sub: '', img: B + 'de1ba46efca0f248a31d021cd699d18d', prices: one(75) },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

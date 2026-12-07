@@ -1,0 +1,15 @@
+# Barvysta TV menu: Cloudflare Pages (static admin and display) + Pages Functions (Hono API in functions/) + D1.
+# Local: `npm run preview` builds and runs everything on this PC with a local D1.
+name = "barvysta-tv"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-10-01"
+
+[vars]
+# The mobile API. The TV project reads the menu and the media list from it server to server. It never holds the Poster token.
+MENU_API_BASE = "https://app.barvysta.com.ua"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "barvysta-tv"
+database_id = "00000000-0000-0000-0000-000000000000" # local only; the real id comes when the Pages project is created
+migrations_dir = "migrations"

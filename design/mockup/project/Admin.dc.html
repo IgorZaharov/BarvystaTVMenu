@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Адмінка TV меню</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&amp;family=Montserrat:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,input{font:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #E01778;outline-offset:2px}
+.mv{width:26px;height:26px;flex:none;display:flex;align-items:center;justify-content:center;border:1px solid #E6DFD9;border-radius:6px;background:#FFFFFF;color:#1D1D1B;cursor:pointer;padding:0;font-size:13px;line-height:1}
+.mv:disabled{opacity:.3;cursor:default}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; box-sizing: border-box; background: #F7F4F1; color: #1D1D1B; font-family: Montserrat, system-ui, sans-serif; font-size: 14px; display: grid; grid-template-rows: 64px minmax(0, 1fr); overflow: hidden">
+
+<header style="background: #1D1D1B; color: #F7F4F1; display: flex; align-items: center; gap: 18px; padding: 0 20px">
+<img src="/_blob/244b6a6afc10d1e7daad6e548c22cccd" alt="Barvysta" style="width: 38px; height: 38px; border-radius: 50%">
+<div style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 26px; font-weight: 700">TV меню</div>
+<nav style="display: flex; gap: 6px; margin-left: 12px">
+<a href="Screens.dc.html" style="display: flex; align-items: center; color: #F7F4F1; border: 1px solid #44443F; border-radius: 10px; padding: 0 16px; height: 40px; font-weight: 600; text-decoration: none">Телевізори</a>
+<span style="display: flex; align-items: center; background: #F7F4F1; color: #1D1D1B; border-radius: 10px; padding: 0 16px; height: 40px; font-weight: 600">Сторінки меню</span>
+</nav>
+<div style="margin-left: auto; display: flex; align-items: center; gap: 8px; color: #B9B2AB">
+<svg width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="#A9DDB4"></circle></svg>
+<span>Poster: 177 товарів, оновлено о 09:40</span>
+</div>
+<button type="button" onClick="{{publish}}" style="background: #E01778; color: #FFFFFF; border: 0; border-radius: 10px; padding: 0 20px; height: 40px; font-weight: 700; cursor: pointer">{{publishLabel}}</button>
+</header>
+
+<div style="display: grid; grid-template-columns: 300px minmax(0, 1fr) 360px; min-height: 0">
+
+<aside style="background: #FFFFFF; border-right: 1px solid #E6DFD9; padding: 18px 12px; overflow: auto">
+<div style="font-weight: 700; font-size: 16px; padding: 0 8px">Категорії з Poster</div>
+<div style="color: #6B6663; padding: 2px 8px 10px; line-height: 1.4">Вимкнена категорія не показується на жодному TV.</div>
+<sc-for list="{{cats}}" as="c" hint-placeholder-count="15">
+<label style="display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0 8px; border-radius: 8px; cursor: pointer">
+<input type="checkbox" checked="{{c.on}}" onChange="{{c.toggle}}" style="width: 20px; height: 20px; accent-color: #E01778; flex: none">
+<span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: {{c.fg}}">{{c.name}}</span>
+<span style="color: #6B6663; font-size: 12px; font-variant-numeric: tabular-nums">{{c.count}}</span>
+<span style="font-size: 11px; font-weight: 600; border-radius: 6px; padding: 2px 6px; white-space: nowrap; background: {{c.chipBg}}; color: {{c.chipFg}}">{{c.where}}</span>
+</label>
+</sc-for>
+<div style="font-weight: 700; font-size: 15px; padding: 16px 8px 4px; border-top: 1px solid #EFE9E4; margin-top: 10px">Сезонне меню</div>
+<div style="color: #6B6663; padding: 0 8px 8px; line-height: 1.4">Сезон змінюється за датами, як у застосунку: зима з 1.12, літо з 1.06, осінь з 1.09.</div>
+<sc-for list="{{seasons}}" as="s" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0 8px">
+<span style="width: 10px; height: 10px; border-radius: 50%; background: {{s.dot}}; flex: none"></span>
+<span style="flex: 1; color: {{s.fg}}">{{s.name}}</span>
+<span style="color: #6B6663; font-size: 12px">{{s.count}}</span>
+<span style="font-size: 11px; font-weight: 600; border-radius: 6px; padding: 2px 6px; white-space: nowrap; background: {{s.chipBg}}; color: {{s.chipFg}}">{{s.state}}</span>
+</div>
+</sc-for>
+</aside>
+
+<main style="padding: 16px 22px; display: flex; flex-direction: column; gap: 12px; min-width: 0; overflow: auto">
+<div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
+<sc-for list="{{pageTabs}}" as="p" hint-placeholder-count="3">
+<button type="button" onClick="{{p.pick}}" style="height: 36px; padding: 0 14px; border-radius: 9px; border: 1px solid {{p.border}}; background: {{p.bg}}; color: {{p.fg}}; font-weight: 600; cursor: pointer">{{p.name}}</button>
+</sc-for>
+<button type="button" onClick="{{addPage}}" style="height: 36px; padding: 0 12px; border-radius: 9px; border: 1.5px dashed #8A837D; background: transparent; font-weight: 600; cursor: pointer">+ Сторінка</button>
+<span style="margin-left: auto; background: #FBDDEA; color: #7A0B40; border-radius: 999px; padding: 3px 10px; font-weight: 600; font-size: 12px">{{draftLabel}}</span>
+</div>
+<div style="display: flex; align-items: center; gap: 8px; color: #6B6663">
+<span>Показують:</span><strong style="color: #1D1D1B">{{shownOn}}</strong>
+<a href="Screens.dc.html" style="color: #B0125F; font-weight: 600; margin-left: 6px">Змінити</a>
+</div>
+<div style="width: 720px; height: 405px; overflow: hidden; border-radius: 14px; background: #1D1D1B; box-shadow: 0 0 0 1px rgb(29 29 27 / .08), 0 24px 48px -20px rgb(29 29 27 / .35); flex: none">
+<div style="width: 1920px; height: 1080px; transform: scale(.375); transform-origin: 0 0">
+<sc-if value="{{pv1}}" hint-placeholder-val="{{true}}"><dc-import name="Main" hint-size="1920px,1080px"></dc-import></sc-if>
+<sc-if value="{{pv2}}" hint-placeholder-val="{{false}}"><dc-import name="Screen2" hint-size="1920px,1080px"></dc-import></sc-if>
+<sc-if value="{{pv3}}" hint-placeholder-val="{{false}}"><dc-import name="Page3" hint-size="1920px,1080px"></dc-import></sc-if>
+<sc-if value="{{pvNew}}" hint-placeholder-val="{{false}}"><div style="width: 1920px; height: 1080px; display: flex; align-items: center; justify-content: center; color: #8F8983; font-size: 80px">Додайте картки в колонки</div></sc-if>
+</div>
+</div>
+<div style="display: flex; align-items: baseline; gap: 10px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 700">Колонки й картки</h2>
+<span style="color: #6B6663">Тягніть за ⋮⋮ або кнопками: ↑↓ порядок, ←→ інша колонка</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 720px">
+<sc-for list="{{cols}}" as="col" hint-placeholder-count="3">
+<div style="background: #EFE9E4; border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<div style="font-size: 12px; font-weight: 700; color: #6B6663; padding: 2px 4px">{{col.label}}</div>
+<sc-for list="{{col.items}}" as="s" hint-placeholder-count="2">
+<div style="background: {{s.bg}}; border: 1px solid {{s.border}}; border-radius: 9px; padding: 6px; display: flex; flex-direction: column; gap: 5px">
+<button type="button" onClick="{{s.pick}}" style="display: flex; align-items: center; gap: 6px; border: 0; background: transparent; padding: 0; text-align: left; cursor: pointer; color: #1D1D1B; min-width: 0">
+<span aria-hidden="true" style="color: #8A837D; letter-spacing: -2px; cursor: grab">⋮⋮</span>
+<span style="flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{s.title}}</span>
+</button>
+<div style="display: flex; align-items: center; gap: 4px">
+<span style="flex: 1; min-width: 0; font-size: 11px; font-weight: 700; color: #6B6663; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{s.kindLabel}}</span>
+<button type="button" class="mv" aria-label="Вище" disabled="{{s.noUp}}" onClick="{{s.up}}">↑</button>
+<button type="button" class="mv" aria-label="Нижче" disabled="{{s.noDown}}" onClick="{{s.down}}">↓</button>
+<button type="button" class="mv" aria-label="У колонку ліворуч" disabled="{{s.noLeft}}" onClick="{{s.left}}">←</button>
+<button type="button" class="mv" aria-label="У колонку праворуч" disabled="{{s.noRight}}" onClick="{{s.right}}">→</button>
+</div>
+</div>
+</sc-for>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; gap: 8px; width: 720px">
+<button type="button" onClick="{{addSlides}}" style="flex: 1; height: 44px; border: 1.5px dashed #8A837D; background: transparent; border-radius: 10px; font-weight: 600; cursor: pointer">+ Картка слайд-шоу</button>
+<button type="button" onClick="{{addVideo}}" style="flex: 1; height: 44px; border: 1.5px dashed #8A837D; background: transparent; border-radius: 10px; font-weight: 600; cursor: pointer">+ Картка відео</button>
+</div>
+</main>
+
+<aside style="background: #FFFFFF; border-left: 1px solid #E6DFD9; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; overflow: auto">
+<sc-if value="{{hasSel}}" hint-placeholder-val="{{true}}">
+<div>
+<div style="font-size: 12px; font-weight: 600; color: #6B6663">{{sel.kindLabel}}</div>
+<div style="font-size: 20px; font-weight: 700; margin-top: 2px">{{sel.title}}</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-weight: 600">Джерело</span>
+<div style="display: flex; align-items: center; min-height: 44px; padding: 8px 12px; box-sizing: border-box; border: 1px solid #8A837D; border-radius: 10px; line-height: 1.35">{{sel.source}}</div>
+</div>
+</sc-if>
+<sc-if value="{{noSel}}" hint-placeholder-val="{{false}}">
+<div style="color: #6B6663; line-height: 1.5">Нова сторінка порожня. Додайте картку кнопками під колонками, потім виберіть її, щоб налаштувати.</div>
+</sc-if>
+
+<sc-if value="{{isSlides}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="f-title" style="font-weight: 600">Заголовок картки</label>
+<input id="f-title" value="{{sel.title}}" onChange="{{onTitle}}" style="height: 44px; padding: 0 12px; border: 1px solid #8A837D; border-radius: 10px; font-size: 16px; box-sizing: border-box">
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-weight: 600; padding-bottom: 4px">Слайди по черзі ({{onCount}})</span>
+<sc-for list="{{slideItems}}" as="it" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; gap: 8px; min-height: 50px; border-bottom: 1px solid #EFE9E4">
+<input type="checkbox" checked="{{it.on}}" onChange="{{it.toggle}}" aria-label="{{it.name}}" style="width: 20px; height: 20px; accent-color: #E01778; flex: none">
+<img src="{{it.img}}" alt="" style="width: 38px; height: 38px; border-radius: 8px; object-fit: cover; flex: none; opacity: {{it.op}}">
+<span style="flex: 1; min-width: 0; line-height: 1.25; color: {{it.fg}}">{{it.name}}</span>
+<span style="font-weight: 700; font-variant-numeric: tabular-nums">{{it.v}}</span>
+<button type="button" class="mv" aria-label="Раніше" disabled="{{it.first}}" onClick="{{it.up}}">↑</button>
+<button type="button" class="mv" aria-label="Пізніше" disabled="{{it.last}}" onClick="{{it.down}}">↓</button>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="f-int" style="font-weight: 600">Зміна слайда: кожні {{interval}} с</label>
+<input id="f-int" type="range" min="3" max="15" value="{{interval}}" onChange="{{onInterval}}" style="accent-color: #E01778">
+</div>
+<div style="display: flex; flex-direction: column">
+<label style="display: flex; align-items: center; gap: 10px; min-height: 36px"><input type="checkbox" checked="{{true}}" style="width: 20px; height: 20px; accent-color: #E01778">Логотип на картці</label>
+<label style="display: flex; align-items: center; gap: 10px; min-height: 36px"><input type="checkbox" checked="{{true}}" style="width: 20px; height: 20px; accent-color: #E01778">Повільне наближення фото</label>
+</div>
+</sc-if>
+
+<sc-if value="{{isVideo}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="f-vtitle" style="font-weight: 600">Підпис на картці</label>
+<input id="f-vtitle" value="{{sel.title}}" onChange="{{onTitle}}" style="height: 44px; padding: 0 12px; border: 1px solid #8A837D; border-radius: 10px; font-size: 16px; box-sizing: border-box">
+</div>
+<div style="background: #F7F4F1; border-radius: 10px; padding: 12px 14px; line-height: 1.5">Відео з папки, яку вже синхронізує застосунок. Нове відео в папці або надіслане боту зʼявиться тут саме. Відео вертикальні (720×1280), тому картка висока.</div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-weight: 600; padding-bottom: 4px">Відео по черзі ({{vOnCount}})</span>
+<sc-for list="{{videoItems}}" as="v" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; gap: 8px; min-height: 46px; border-bottom: 1px solid #EFE9E4">
+<input type="checkbox" checked="{{v.on}}" onChange="{{v.toggle}}" aria-label="{{v.name}}" style="width: 20px; height: 20px; accent-color: #E01778; flex: none">
+<span style="width: 26px; height: 38px; border-radius: 5px; background: #1D1D1B; flex: none; display: flex; align-items: center; justify-content: center"><svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z" fill="#F7F4F1"></path></svg></span>
+<span style="flex: 1; min-width: 0; color: {{v.fg}}">{{v.name}}</span>
+<span style="color: #6B6663; font-variant-numeric: tabular-nums; font-size: 12px; white-space: nowrap">{{v.meta}}</span>
+<button type="button" class="mv" aria-label="Раніше" disabled="{{v.first}}" onClick="{{v.up}}">↑</button>
+<button type="button" class="mv" aria-label="Пізніше" disabled="{{v.last}}" onClick="{{v.down}}">↓</button>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column">
+<label style="display: flex; align-items: center; gap: 10px; min-height: 36px"><input type="checkbox" checked="{{true}}" disabled="{{true}}" style="width: 20px; height: 20px; accent-color: #E01778">Без звуку (завжди)</label>
+<label style="display: flex; align-items: center; gap: 10px; min-height: 36px"><input type="checkbox" checked="{{true}}" style="width: 20px; height: 20px; accent-color: #E01778">Логотип на картці</label>
+</div>
+</sc-if>
+
+<sc-if value="{{isSeason}}" hint-placeholder-val="{{false}}">
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px">
+<legend style="font-weight: 600; padding: 0 0 6px">Який сезон показувати</legend>
+<sc-for list="{{seasonOpts}}" as="o" hint-placeholder-count="4">
+<label style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 1px solid {{o.border}}; border-radius: 10px; cursor: pointer">
+<input type="radio" name="season" checked="{{o.on}}" onChange="{{o.pick}}" style="width: 18px; height: 18px; accent-color: #E01778">
+<span style="flex: 1">{{o.name}}</span>
+<span style="font-size: 12px; color: #6B6663">{{o.note}}</span>
+</label>
+</sc-for>
+</fieldset>
+<div style="background: {{seasonHintBg}}; color: {{seasonHintFg}}; border-radius: 10px; padding: 12px 14px; line-height: 1.5">{{seasonHint}}</div>
+<div style="background: #F7F4F1; border-radius: 10px; padding: 12px 14px; line-height: 1.5">Розміри S / M / L збираються в таблицю, решта товарів іде списком. Назва секції береться з сезону: «Зима», «Осінь», «Літо».</div>
+</sc-if>
+
+<sc-if value="{{isSizes}}" hint-placeholder-val="{{false}}">
+<div style="background: #F7F4F1; border-radius: 10px; padding: 12px 14px; line-height: 1.5">Розмір береться з назви товару в Poster: «Маленьке» → S, «Середнє» → M, «Велике» → L. Розміру XL у Poster немає.</div>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{sizeRows}}" as="r" hint-placeholder-count="4">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 34px) 26px 26px; gap: 4px; align-items: center; min-height: 42px; border-bottom: 1px solid #EFE9E4">
+<span style="font-weight: 600">{{r.name}}</span>
+<sc-for list="{{r.cells}}" as="c" hint-placeholder-count="3"><span style="text-align: center; font-variant-numeric: tabular-nums; color: {{c.col}}">{{c.v}}</span></sc-for>
+<button type="button" class="mv" aria-label="Вище" disabled="{{r.first}}" onClick="{{r.up}}">↑</button>
+<button type="button" class="mv" aria-label="Нижче" disabled="{{r.last}}" onClick="{{r.down}}">↓</button>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isAddons}}" hint-placeholder-val="{{false}}">
+<div style="background: #F7F4F1; border-radius: 10px; padding: 12px 14px; line-height: 1.5">Додатки беруться з груп опцій товарів у Poster. Доплата рахується від найдешевшого варіанта, що вже входить у ціну.</div>
+<sc-for list="{{addonGroups}}" as="g" hint-placeholder-count="4">
+<label style="display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid #EFE9E4">
+<input type="checkbox" checked="{{true}}" style="width: 20px; height: 20px; accent-color: #E01778; margin: 1px 0 0; flex: none">
+<span style="display: flex; flex-direction: column; gap: 2px"><strong>{{g.name}}</strong><span style="color: #6B6663">{{g.src}}</span></span>
+</label>
+</sc-for>
+</sc-if>
+
+<sc-if value="{{isList}}" hint-placeholder-val="{{false}}">
+<div style="background: #F7F4F1; border-radius: 10px; padding: 12px 14px; line-height: 1.5">Нові товари з цієї категорії зʼявляються в кінці списку. Зніміть позначку, щоб сховати товар.</div>
+<sc-for list="{{listRows}}" as="r" hint-placeholder-count="6">
+<div style="display: flex; align-items: center; gap: 8px; min-height: 42px; border-bottom: 1px solid #EFE9E4">
+<input type="checkbox" checked="{{true}}" aria-label="{{r.n}}" style="width: 20px; height: 20px; accent-color: #E01778; flex: none">
+<span style="flex: 1">{{r.n}}</span><span style="font-weight: 700; font-variant-numeric: tabular-nums">{{r.v}}</span>
+<button type="button" class="mv" aria-label="Вище" disabled="{{r.first}}" onClick="{{r.up}}">↑</button>
+<button type="button" class="mv" aria-label="Нижче" disabled="{{r.last}}" onClick="{{r.down}}">↓</button>
+</div>
+</sc-for>
+</sc-if>
+
+<sc-if value="{{isBanner}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="f-btitle" style="font-weight: 600">Текст</label>
+<input id="f-btitle" value="{{sel.title}}" onChange="{{onTitle}}" style="height: 44px; padding: 0 12px; border: 1px solid #8A837D; border-radius: 10px; font-size: 16px; box-sizing: border-box">
+</div>
+<div style="background: #F7F4F1; border-radius: 10px; padding: 12px 14px; line-height: 1.5">Другий рядок: app.barvysta.com.ua</div>
+</sc-if>
+</aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  state = {
+    page: 1, sel: 'nonCoffee', pages: [1, 2, 3], nextPage: 4, nextSec: 0,
+    layout: {
+      1: [['coffee', 'classic'], ['addons'], ['nonCoffee', 'online']],
+      2: [['season'], ['jam', 'leaf'], ['food', 'sweets']],
+      3: [['vid1'], ['winterSlides'], ['vid2']],
+    },
+    extraDefs: {}, order: {}, off: {}, voff: {}, titles: {}, interval: {}, catOff: {}, season: 'auto', changes: 1, published: false,
+  };
+  renderVals() {
+    const st = this.state;
+    const B = '/_blob/';
+    const PN = { 1: 'Кава', 2: 'Сезонне, чай, їжа', 3: 'Зима, відео' };
+    const ON = { 1: 'TV 1', 2: 'TV 2 (по черзі з «Зима, відео», кожні 30 с)', 3: 'TV 2 (по черзі з «Сезонне, чай, їжа», кожні 30 с)' };
+    const KL = { sizes: 'Таблиця розмірів', list: 'Список', addons: 'Додатки', slides: 'Слайд-шоу', banner: 'Банер', video: 'Відео', season: 'Сезонне меню' };
+    const winter = [['Лате попкорн', 85, '157ad83b42f1d4850bb055c8f52d0848'], ['Лате маршмелоу', 85, 'a1989a971934e9d4e53e926af8f535c4'], ['Лимонад мандарин-бузина', 75, '6f07f8eccdd8a5774bc0f2d3e88e6dba'], ['Лимонад малина-імбир', 75, 'ddcf461f868925519ca51c7785d54bf4'], ['Глінтвейн кавовий', 85, '74fa6831b1b05bb74c7d9a6a241618f5'], ['Глінтвейн безалкогольний', 75, 'dd6774fe82909a19df490a8f1d6681f0'], ['Яблучний пунш', 75, 'de1ba46efca0f248a31d021cd699d18d']];
+    const POOL = {
+      nonCoffee: [['Матча лате', 100, '1e0d89ce57bc0cacfa09ff24cc9355b9'], ['Вакоча', 100, '1b19ffa3982c07330069f29c1ebd7883'], ['Ходзича', 100, 'e3a55554705cccb0d9080407ea70f2d6']],
+      food: [['Баварський хот-дог', 90, '6a0c3e4207087a922cf9da4e171a0400'], ['Бургер «Паніні гриль»', 95, '5a1e0c8095e964858d3aca5fed066471'], ['Круасан з копченою куркою', 90, '751c560aeb997e3981c28e7e399ee5aa'], ['Піта з моцарелою та томатами', 95, '7fdbe59334dc8627aee30954bcef39ed'], ['Сендвіч з шинкою та сиром', 95, '9b35a8e2b47b6897e4ff9f1a4ec13735']],
+      sweets: [['Меренговий рулет', 90, '605ecc3841f1ebf818aa4147f4fd05b6'], ['Рулет «Снікерс»', 95, 'e92c758da78cfcb00fa46b7804b46550'], ['Спартак', 95, '221d4bd282c64438e7650125389d3806'], ['Еклер', 75, 'bbbfdde68a8d495d671e96e3ea09d799'], ['Десерт «Три молока»', 100, 'c835a3c3ffed2da9d088e4bec09424f5']],
+    };
+    const VIDS = [['Відео 1', '0:12', '1,9 МБ'], ['Відео 2', '0:41', '8,1 МБ'], ['Відео 3', '0:29', '3,6 МБ'], ['Відео 4', '0:24', '3,6 МБ'], ['Відео 5', '0:24', '3,4 МБ']];
+    const DRIVE = 'Google Drive: «Barvysta media / videos» (через застосунок)';
+    const DEFS = Object.assign({
+      coffee: ['sizes', 'Кава', 'Категорія Poster «Кава»'],
+      classic: ['list', 'Класика', 'Категорія Poster «Кава», без розмірів'],
+      addons: ['addons', 'Додатки', 'Групи опцій, «Додатки», «Сиропи», «Молоко»'],
+      nonCoffee: ['slides', 'Не кава', 'Категорія Poster «Не кава»'],
+      online: ['banner', 'Наше меню онлайн', 'Текст'],
+      season: ['season', 'Сезонне меню', 'Поточний сезон (зараз «Сезонне Зима»)'],
+      jam: ['list', 'Чай джемовий', 'Категорія Poster «Чай джемовий»'],
+      leaf: ['list', 'Чай листовий', 'Категорія Poster «Чай листовий»'],
+      food: ['slides', 'Їжа', 'Категорія Poster «Їжа»'],
+      sweets: ['slides', 'Смаколики', 'Категорія Poster «Смаколики»'],
+      vid1: ['video', 'Латте-арт', DRIVE],
+      winterSlides: ['slides', 'Сезонне', 'Поточний сезон (зараз «Сезонне Зима»)'],
+      vid2: ['video', 'Свіжа випічка', DRIVE],
+    }, st.extraDefs);
+    const set = (patch) => this.setState(Object.assign({ published: false, changes: st.changes + 1 }, patch));
+    const cols = st.layout[st.page] || [[], [], []];
+    const all = [].concat(...cols);
+    const selId = all.includes(st.sel) ? st.sel : all[0];
+    const def = selId ? DEFS[selId] : null;
+    const kind = def ? def[0] : '';
+    const title = (sid) => st.titles[sid] ?? DEFS[sid][1];
+
+    // Order helpers: a permutation of indexes, kept per key.
+    const ord = (key, n) => {
+      const o = (st.order[key] || []).filter((i) => i < n);
+      for (let i = 0; i < n; i++) if (!o.includes(i)) o.push(i);
+      return o;
+    };
+    const swap = (key, n, pos, d) => {
+      const o = ord(key, n);
+      const q = pos + d;
+      if (q < 0 || q >= n) return;
+      [o[pos], o[q]] = [o[q], o[pos]];
+      set({ order: Object.assign({}, st.order, { [key]: o }) });
+    };
+    const moveSec = (ci, ii, dc, di) => {
+      const next = cols.map((c) => c.slice());
+      const [sid] = next[ci].splice(ii, 1);
+      if (dc) next[ci + dc].push(sid);
+      else next[ci].splice(ii + di, 0, sid);
+      set({ layout: Object.assign({}, st.layout, { [st.page]: next }), sel: sid });
+    };
+    const addSec = (k, t, src, extra) => {
+      const id = 'x' + st.nextSec;
+      const next = cols.map((c) => c.slice());
+      next[2].push(id);
+      set({ nextSec: st.nextSec + 1, extraDefs: Object.assign({}, st.extraDefs, { [id]: [k, t, src, extra] }), layout: Object.assign({}, st.layout, { [st.page]: next }), sel: id });
+    };
+
+    const slidePool = selId && POOL[selId] ? POOL[selId] : winter;
+    const so = ord('s:' + selId, slidePool.length);
+    const slideItems = so.map((i, pos) => {
+      const [n, v, img] = slidePool[i];
+      const k = selId + ':' + i;
+      const on = !st.off[k];
+      return {
+        name: n, v, img: B + img, on, op: on ? 1 : 0.4, fg: on ? '#1D1D1B' : '#8A837D',
+        first: pos === 0, last: pos === so.length - 1,
+        up: () => swap('s:' + selId, slidePool.length, pos, -1), down: () => swap('s:' + selId, slidePool.length, pos, 1),
+        toggle: () => set({ off: Object.assign({}, st.off, { [k]: !st.off[k] }) }),
+      };
+    });
+    const defaultVids = { vid1: [0], vid2: [1] };
+    const vo = ord('v:' + selId, VIDS.length);
+    const videoItems = vo.map((i, pos) => {
+      const k = selId + ':' + i;
+      const on = k in st.voff ? st.voff[k] : (defaultVids[selId] ? defaultVids[selId].includes(i) : true);
+      return {
+        name: VIDS[i][0], meta: VIDS[i][1] + ' · ' + VIDS[i][2], on, fg: on ? '#1D1D1B' : '#8A837D',
+        first: pos === 0, last: pos === vo.length - 1,
+        up: () => swap('v:' + selId, VIDS.length, pos, -1), down: () => swap('v:' + selId, VIDS.length, pos, 1),
+        toggle: () => set({ voff: Object.assign({}, st.voff, { [k]: !on }) }),
+      };
+    });
+    const rowsFor = (rows, key) => {
+      const o = ord(key, rows.length);
+      return o.map((i, pos) => Object.assign({}, rows[i], {
+        first: pos === 0, last: pos === o.length - 1,
+        up: () => swap(key, rows.length, pos, -1), down: () => swap(key, rows.length, pos, 1),
+      }));
+    };
+    const SEAS = [
+      ['auto', 'Автоматично за датами', 'зараз Зима'],
+      ['winter', 'Зима', '15 товарів'],
+      ['autumn', 'Осінь', 'не сезон'],
+      ['summer', 'Літо', 'не сезон'],
+    ];
+    const seasonOff = st.season === 'autumn' || st.season === 'summer';
+    const cats = [
+      ['Кава', 17, 'Кава'], ['Не кава', 3, 'Кава'], ['Чай джемовий', 5, 'Сезонне, чай'], ['Чай листовий', 10, 'Сезонне, чай'],
+      ['Цукерки', 3, ''], ['Смаколики', 20, 'Сезонне, чай'], ['Їжа', 10, 'Сезонне, чай'], ['Сиропи', 20, 'Додатки'],
+      ['Додатки', 8, 'Додатки'], ['Соки та газовані напої', 7, ''], ['Кіндер', 10, ''], ['Равлик Боб', 11, ''],
+      ['Цілі торти', 22, ''], ['Молоко', 8, 'Додатки'], ['Стаканчик молока', 5, ''], ['Інше', 3, ''],
+    ];
+    return {
+      cats: cats.map(([name, count, where], j) => {
+        const on = j in st.catOff ? st.catOff[j] : where !== '';
+        return {
+          name, count, on,
+          where: on ? (where || 'додати в секцію') : 'приховано',
+          fg: on ? '#1D1D1B' : '#6B6663',
+          chipBg: on ? '#FBDDEA' : '#EFE9E4', chipFg: on ? '#7A0B40' : '#6B6663',
+          toggle: () => set({ catOff: Object.assign({}, st.catOff, { [j]: !on }) }),
+        };
+      }),
+      seasons: [
+        { name: 'Сезонне Зима', count: 15, state: 'зараз сезон', dot: '#1B8A3A', fg: '#1D1D1B', chipBg: '#E1F0E4', chipFg: '#1B5A2A' },
+        { name: 'Сезонне Осінь', count: '', state: 'з 1.09', dot: '#B9B2AB', fg: '#6B6663', chipBg: '#EFE9E4', chipFg: '#6B6663' },
+        { name: 'Сезонне Літо', count: '', state: 'з 1.06', dot: '#B9B2AB', fg: '#6B6663', chipBg: '#EFE9E4', chipFg: '#6B6663' },
+      ],
+      pageTabs: st.pages.map((p) => ({
+        name: PN[p] || 'Нова сторінка ' + (p - 3),
+        bg: st.page === p ? '#1D1D1B' : '#FFFFFF', fg: st.page === p ? '#FFFFFF' : '#1D1D1B', border: st.page === p ? '#1D1D1B' : '#E6DFD9',
+        pick: () => this.setState({ page: p }),
+      })),
+      addPage: () => set({ pages: st.pages.concat(st.nextPage), nextPage: st.nextPage + 1, page: st.nextPage, layout: Object.assign({}, st.layout, { [st.nextPage]: [[], [], []] }) }),
+      shownOn: ON[st.page] || 'жоден телевізор',
+      pv1: st.page === 1, pv2: st.page === 2, pv3: st.page === 3, pvNew: st.page > 3,
+      cols: cols.map((c, ci) => ({
+        label: 'Колонка ' + (ci + 1),
+        items: c.map((sid, ii) => ({
+          title: title(sid), kindLabel: KL[DEFS[sid][0]],
+          bg: sid === selId ? '#FBDDEA' : '#FFFFFF', border: sid === selId ? '#E01778' : '#E6DFD9',
+          pick: () => this.setState({ sel: sid }),
+          noUp: ii === 0, noDown: ii === c.length - 1, noLeft: ci === 0, noRight: ci === cols.length - 1,
+          up: () => moveSec(ci, ii, 0, -1), down: () => moveSec(ci, ii, 0, 1),
+          left: () => moveSec(ci, ii, -1, 0), right: () => moveSec(ci, ii, 1, 0),
+        })),
+      })),
+      addSlides: () => addSec('slides', 'Нове слайд-шоу', 'Поточний сезон (зараз «Сезонне Зима»)'),
+      addVideo: () => addSec('video', 'Нове відео', DRIVE),
+      hasSel: !!def, noSel: !def,
+      sel: def ? { kindLabel: KL[kind], title: title(selId), source: def[2] } : { kindLabel: '', title: '', source: '' },
+      isSlides: kind === 'slides', isVideo: kind === 'video', isSeason: kind === 'season', isSizes: kind === 'sizes',
+      isAddons: kind === 'addons', isList: kind === 'list', isBanner: kind === 'banner',
+      onTitle: (e) => set({ titles: Object.assign({}, st.titles, { [selId]: e.target.value }) }),
+      slideItems,
+      onCount: slideItems.filter((x) => x.on).length,
+      videoItems,
+      vOnCount: videoItems.filter((x) => x.on).length,
+      interval: st.interval[selId] ?? 6,
+      onInterval: (e) => set({ interval: Object.assign({}, st.interval, { [selId]: Number(e.target.value) }) }),
+      seasonOpts: SEAS.map(([k, n, note]) => ({
+        name: n, note, on: st.season === k, border: st.season === k ? '#E01778' : '#E6DFD9',
+        pick: () => set({ season: k }),
+      })),
+      seasonHint: seasonOff
+        ? 'Ця категорія зараз прихована в застосунку, бо не її сезон. TV візьме її товари з Poster напряму, тож меню можна показати заздалегідь. Якщо в категорії немає товарів, секція на TV сховається.'
+        : st.season === 'auto'
+          ? 'Сезон зміниться сам: 1 березня секція сховається, 1 червня зʼявиться «Літо». Ручне ввімкнення в боті (/menu_show) теж враховується.'
+          : 'Зима показується завжди, навіть після 1 березня, доки ви не зміните вибір.',
+      seasonHintBg: seasonOff ? '#FFF4D6' : '#F7F4F1', seasonHintFg: '#1D1D1B',
+      sizeRows: rowsFor(
+        (selId === 'coffee'
+          ? [['Американо', 45, 0, 55], ['Американо з молоком', 50, 0, 65], ['Капучино', 57, 0, 90], ['Лате', 60, 72, 100]]
+          : [['Лате попкорн', 85, 95, 100], ['Лате маршмелоу', 85, 95, 100]]
+        ).map(([name, ...p]) => ({ name, cells: p.map((v) => ({ v: v || '—', col: v ? '#1D1D1B' : '#8A837D' })) })),
+        'r:' + selId,
+      ),
+      addonGroups: [
+        { name: 'Зерно', src: 'Група «Вибір кави»: Купаж, Арабіка, Декаф' },
+        { name: 'Молоко', src: 'Група «Вибір молока»: Бариста, безлактозне, рослинне' },
+        { name: 'Сироп Monin', src: 'Група «Вибір сиропу»: 23 смаки' },
+        { name: 'До напою', src: 'Категорія «Додатки»: 8 товарів' },
+      ],
+      listRows: rowsFor(
+        (selId === 'classic'
+          ? [['Еспресо', 40], ['Допіо', 60], ['Еспресо макіато', 45], ['Допіо з молоком', 65], ['Флет уайт', 75], ['Раф', 85], ['Фільтр-кава', 70], ['Бейбічино', 29]]
+          : selId === 'jam' ? [['Чай обліпиха', 75], ['Чай малина-ожина', 75], ['Чай манго-маракуя', 75], ['Чай барбарис-мʼята', 75], ['Апельсин-кориця-лимон-лаванда', 75]]
+          : [['Чай чорний', 60], ['Чай зелений', 60], ['Ерл Грей', 60], ['Саусеп', 60], ['Альпійський луг', 60], ['Гречаний', 85]]
+        ).map(([n, v]) => ({ n, v })),
+        'l:' + selId,
+      ),
+      draftLabel: st.published ? 'Опубліковано' : 'Чернетка: змін ' + st.changes,
+      publishLabel: st.published ? 'Опубліковано' : 'Опублікувати',
+      publish: () => this.setState({ published: true, changes: 0 }),
+    };
+  }
+}
+</script>
+</body>
+</html>

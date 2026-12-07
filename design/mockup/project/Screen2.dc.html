@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>TV 2 · Сезонне, чай, їжа</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&amp;family=Montserrat:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div ref="{{setRoot}}" style="width: 1920px; height: 1080px; box-sizing: border-box; background: #1D1D1B; color: #F7F4F1; font-family: Montserrat, system-ui, sans-serif; padding: 50px 72px 44px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .78fr) 456px; gap: 48px; overflow: hidden">
+
+<section style="display: flex; flex-direction: column; min-width: 0">
+<div data-rise="1" style="display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 96px); align-items: end; padding-bottom: 14px; border-bottom: 2px solid #44443F">
+<div style="display: flex; align-items: flex-end; gap: 18px; min-width: 0">
+<h1 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; font-size: 104px; line-height: .86; letter-spacing: -.01em">Зима</h1>
+<div style="border: 2px solid #C9A227; color: #C9A227; border-radius: 999px; padding: 3px 14px; font-size: 20px; font-weight: 700; margin-bottom: 4px; white-space: nowrap">сезонне</div>
+</div>
+<sc-for list="{{sizes}}" as="z" hint-placeholder-count="3"><div style="text-align: center; font-size: 34px; font-weight: 700; color: #C9A227">{{z}}</div></sc-for>
+</div>
+<sc-for list="{{lattes}}" as="r" hint-placeholder-count="2">
+<div data-rise="1" style="display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 96px); align-items: center; height: 66px; border-bottom: 1px solid #2E2E2B">
+<div style="font-size: 31px; font-weight: 500; white-space: nowrap">{{r.name}}</div>
+<sc-for list="{{r.cells}}" as="c" hint-placeholder-count="3"><div style="text-align: center; font-size: 36px; font-weight: 600; font-variant-numeric: tabular-nums">{{c}}</div></sc-for>
+</div>
+</sc-for>
+<div style="height: 22px"></div>
+<sc-for list="{{seasonal}}" as="r" hint-placeholder-count="6">
+<div data-rise="1" style="display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 8px 0; border-bottom: 1px solid #2E2E2B; box-sizing: border-box">
+<div style="flex: 1; min-width: 0">
+<div style="font-size: 30px; font-weight: 500; line-height: 1.15">{{r.name}}</div>
+<sc-if value="{{r.sub}}" hint-placeholder-val="{{false}}"><div style="font-size: 19px; color: #B9B2AB; line-height: 1.35; margin-top: 2px">{{r.sub}}</div></sc-if>
+</div>
+<div style="font-size: 36px; font-weight: 600; font-variant-numeric: tabular-nums">{{r.v}}</div>
+</div>
+</sc-for>
+<div style="margin-top: auto; display: flex; align-items: center; gap: 18px">
+<img src="/_blob/244b6a6afc10d1e7daad6e548c22cccd" alt="Barvysta" style="width: 60px; height: 60px; border-radius: 50%">
+<div style="font-size: 18px; color: #B9B2AB">Ціни в гривнях. Молоко й сиропи: дивіться «Додатки» на першому екрані.</div>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 22px; min-width: 0">
+<h2 data-rise="1" style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; font-size: 104px; line-height: .86; padding-bottom: 16px; border-bottom: 2px solid #44443F">Чай</h2>
+<sc-for list="{{teas}}" as="t" hint-placeholder-count="2">
+<div data-rise="1" style="background: #2A2A27; border-radius: 24px; padding: 22px 26px 26px">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px">
+<div style="font-size: 32px; font-weight: 600">{{t.name}}</div>
+<div style="background: #F0549A; color: #1D1D1B; border-radius: 12px; padding: 2px 14px; font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums">{{t.v}}</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px">
+<sc-for list="{{t.kinds}}" as="k" hint-placeholder-count="5"><span style="border: 1px solid #5A5A55; border-radius: 999px; padding: 6px 14px; font-size: 21px">{{k}}</span></sc-for>
+</div>
+<sc-if value="{{t.extra}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; justify-content: space-between; margin-top: 16px; padding-top: 12px; border-top: 1px solid #44443F; font-size: 26px"><span>{{t.extra}}</span><span style="font-weight: 700; color: #F0549A">{{t.extraV}}</span></div>
+</sc-if>
+</div>
+</sc-for>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 24px; min-width: 0">
+<div data-rise="1"><dc-import name="Slides" title="Їжа" items="{{food}}" interval="{{6}}" w="{{456}}" h="{{481}}" photo-h="{{280}}" name-size="{{29}}" hint-size="456px,481px"></dc-import></div>
+<div data-rise="1"><dc-import name="Slides" title="Смаколики" items="{{sweets}}" interval="{{7}}" w="{{456}}" h="{{481}}" photo-h="{{280}}" name-size="{{29}}" hint-size="456px,481px"></dc-import></div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  componentDidMount() { this.play(); }
+  componentWillUnmount() { (this.anims || []).forEach((a) => a.cancel()); }
+  play() {
+    const r = this.root;
+    if (!r || !r.animate) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const A = (this.anims = []);
+    r.querySelectorAll('[data-rise="1"]').forEach((el, i) => A.push(el.animate(
+      [{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }],
+      { duration: 700, delay: i * 50, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' })));
+  }
+  renderVals() {
+    if (!this.sr) this.sr = (el) => { this.root = el; };
+    const f = (name, sub, img, v) => ({ name, sub, img: '/_blob/' + img, prices: [{ k: '', v }] });
+    return {
+      setRoot: this.sr,
+      sizes: ['S', 'M', 'L'],
+      lattes: [
+        { name: 'Лате попкорн', cells: [85, 95, 100] },
+        { name: 'Лате маршмелоу', cells: [85, 95, 100] },
+      ],
+      seasonal: [
+        { name: 'Лимонад', sub: 'Мандарин-бузина, обліпиха-пряний манго, малина-імбир, груша-пряний клен', v: 75 },
+        { name: 'Глінтвейн безалкогольний', sub: '', v: 75 },
+        { name: 'Глінтвейн кавовий', sub: 'Безалкогольний', v: 85 },
+        { name: 'Яблучний пунш', sub: '', v: 75 },
+        { name: 'Гарячий лимонад', sub: 'Апельсин-лаванда', v: 50 },
+        { name: 'Чай масала', sub: 'Молоко на вибір', v: 47 },
+      ],
+      teas: [
+        { name: 'Джемовий', v: 75, kinds: ['обліпиха', 'малина-ожина', 'манго-маракуя', 'барбарис-мʼята', 'апельсин-кориця-лимон-лаванда'], extra: '', extraV: '' },
+        { name: 'Листовий', v: 60, kinds: ['чорний', 'зелений', 'Ерл Грей', 'саусеп', 'альпійський луг', 'нахабний фрукт', 'ханібуш апельсин-кориця', 'мʼятний релакс', 'ройбос Калахарі'], extra: 'Гречаний', extraV: '85' },
+      ],
+      food: [
+        f('Баварський хот-дог', '', '6a0c3e4207087a922cf9da4e171a0400', 90),
+        f('Бургер «Паніні гриль»', 'Курка-бекон або курка-чедер', '5a1e0c8095e964858d3aca5fed066471', 95),
+        f('Круасан з копченою куркою', '', '751c560aeb997e3981c28e7e399ee5aa', 90),
+        f('Піта з моцарелою та томатами', '', '7fdbe59334dc8627aee30954bcef39ed', 95),
+        f('Сендвіч з шинкою та сиром', '', '9b35a8e2b47b6897e4ff9f1a4ec13735', 95),
+      ],
+      sweets: [
+        f('Меренговий рулет', '', '605ecc3841f1ebf818aa4147f4fd05b6', 90),
+        f('Рулет «Снікерс»', '', 'e92c758da78cfcb00fa46b7804b46550', 95),
+        f('Спартак', '', '221d4bd282c64438e7650125389d3806', 95),
+        f('Еклер', '', 'bbbfdde68a8d495d671e96e3ea09d799', 75),
+        f('Десерт «Три молока»', '', 'c835a3c3ffed2da9d088e4bec09424f5', 100),
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

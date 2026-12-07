@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Картка: відео</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&amp;family=Montserrat:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: {{w}}px; height: {{h}}px; box-sizing: border-box; position: relative; border-radius: 24px; overflow: hidden; background: #000000; font-family: Montserrat, system-ui, sans-serif; color: #F7F4F1">
+<video ref="{{setVideo}}" src="{{src}}" autoPlay="{{true}}" playsInline="{{true}}" muted="{{true}}" loop="{{single}}" onEnded="{{next}}" aria-label="{{title}}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></video>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: linear-gradient(rgb(0 0 0 / 0), rgb(0 0 0 / .7))"></div>
+<div style="position: absolute; top: 18px; left: 18px; background: rgb(29 29 27 / .78); border-radius: 999px; padding: 7px 16px; font-size: 20px; font-weight: 600">{{title}}</div>
+<div style="position: absolute; left: 24px; bottom: 30px; display: flex; gap: 8px">
+<sc-for list="{{dots}}" as="d" hint-placeholder-count="2">
+<div style="height: 8px; width: {{d.w}}px; border-radius: 4px; background: {{d.c}}; transition: width .5s ease, background .5s ease"></div>
+</sc-for>
+</div>
+<img src="/_blob/244b6a6afc10d1e7daad6e548c22cccd" alt="Barvysta" style="position: absolute; right: 20px; bottom: 20px; width: 76px; height: 76px; border-radius: 50%; box-shadow: 0 0 0 4px rgb(255 255 255 / .9), 0 8px 20px rgb(0 0 0 / .45)">
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"title":{"editor":"text","default":"Латте-арт"},"videos":{"editor":null,"tsType":"string[]"},"w":{"editor":null,"default":456},"h":{"editor":null,"default":810},"$preview":{"width":456,"height":810}}'>
+class Component extends DCLogic {
+  state = { i: 0 };
+  renderVals() {
+    if (!this.sv) this.sv = (el) => {
+      if (!el) return;
+      el.muted = true;
+      const p = el.play && el.play();
+      if (p && p.catch) p.catch(() => undefined);
+    };
+    const list = this.props.videos ?? ['/_blob/0dde336682a31e48b40685539623b31a', '/_blob/9e4f7856c961c890030733fb9058ddc5'];
+    const n = Math.max(1, list.length);
+    const cur = this.state.i % n;
+    return {
+      w: this.props.w ?? 456,
+      h: this.props.h ?? 810,
+      title: this.props.title ?? 'Латте-арт',
+      src: list[cur],
+      single: n === 1,
+      setVideo: this.sv,
+      next: () => this.setState((s) => ({ i: s.i + 1 })),
+      dots: n > 1 ? list.map((_, j) => ({ w: j === cur ? 30 : 8, c: j === cur ? '#F0549A' : 'rgb(255 255 255 / .45)' })) : [],
+    };
+  }
+}
+</script>
+</body>
+</html>

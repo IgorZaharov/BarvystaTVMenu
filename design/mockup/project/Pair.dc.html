@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>TV: підключення нового телевізора</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&amp;family=Montserrat:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1920px; height: 1080px; box-sizing: border-box; background: #1D1D1B; color: #F7F4F1; font-family: Montserrat, system-ui, sans-serif; padding: 96px 120px 64px; display: grid; grid-template-columns: minmax(0, 1fr) 760px; grid-template-rows: minmax(0, 1fr) auto; column-gap: 120px; overflow: hidden">
+
+<section style="display: flex; flex-direction: column; justify-content: center; gap: 40px; min-width: 0">
+<img src="/_blob/244b6a6afc10d1e7daad6e548c22cccd" alt="Barvysta" style="width: 132px; height: 132px; border-radius: 50%">
+<h1 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; font-size: 104px; line-height: .95; letter-spacing: -.01em">Підключіть цей телевізор</h1>
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 22px">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="3">
+<li style="display: flex; align-items: center; gap: 24px; font-size: 32px; line-height: 1.3">
+<span style="flex: none; width: 56px; height: 56px; border-radius: 50%; background: #2A2A27; color: #F0549A; display: flex; align-items: center; justify-content: center; font-weight: 700">{{s.n}}</span>
+<span>{{s.t}}</span>
+</li>
+</sc-for>
+</ol>
+</section>
+
+<section style="display: flex; flex-direction: column; justify-content: center; min-width: 0">
+<div style="background: #2A2A27; border-radius: 32px; padding: 56px 56px 48px; display: flex; flex-direction: column; align-items: center; gap: 28px; box-shadow: 0 0 0 2px #F0549A">
+<div style="font-size: 28px; color: #B9B2AB">Код підключення</div>
+<div style="display: flex; gap: 12px">
+<sc-for list="{{chars}}" as="c" hint-placeholder-count="6">
+<div style="width: 84px; height: 120px; border-radius: 16px; background: #1D1D1B; display: flex; align-items: center; justify-content: center; font-size: 76px; font-weight: 700; margin-right: {{c.gap}}px">{{c.ch}}</div>
+</sc-for>
+</div>
+<div style="display: flex; align-items: center; gap: 14px; font-size: 26px">
+<span style="width: 14px; height: 14px; border-radius: 50%; background: #F0549A; opacity: {{dot}}; transition: opacity .8s ease"></span>
+<span>Чекаємо підключення</span>
+</div>
+<div style="font-size: 22px; color: #B9B2AB">Код діє ще {{left}}. Потім зʼявиться новий.</div>
+</div>
+</section>
+
+<footer style="grid-column: 1 / -1; display: flex; gap: 40px; font-size: 20px; color: #8F8983; padding-top: 24px; border-top: 1px solid #353531">
+<span>Barvysta TV 1.0.0</span>
+<span>Мережа: Wi-Fi, підключено</span>
+<span>Пристрій …3F9A</span>
+<span style="margin-left: auto">tv.barvysta.com.ua</span>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  state = { sec: 14 * 60 + 32, tick: 0 };
+  componentDidMount() { this.t = setInterval(() => this.setState((s) => ({ sec: s.sec > 0 ? s.sec - 1 : 15 * 60, tick: s.tick + 1 })), 1000); }
+  componentWillUnmount() { clearInterval(this.t); }
+  renderVals() {
+    const code = 'K7M4QD';
+    const m = Math.floor(this.state.sec / 60);
+    const s = String(this.state.sec % 60).padStart(2, '0');
+    return {
+      steps: [
+        { n: 1, t: 'Відкрийте адмінку tv.barvysta.com.ua на телефоні або компʼютері' },
+        { n: 2, t: 'Розділ «Телевізори», кнопка «Додати телевізор»' },
+        { n: 3, t: 'Введіть код із цього екрана, назву й макет' },
+      ],
+      chars: code.split('').map((ch, i) => ({ ch, gap: i === 2 ? 24 : 0 })),
+      left: m + ':' + s,
+      dot: this.state.tick % 2 ? 0.25 : 1,
+    };
+  }
+}
+</script>
+</body>
+</html>

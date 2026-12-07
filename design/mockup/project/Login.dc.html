@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Адмінка: вхід через Telegram</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&amp;family=Montserrat:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit}
+button:focus-visible,a:focus-visible{outline:3px solid #E01778;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; box-sizing: border-box; background: #F7F4F1; color: #1D1D1B; font-family: Montserrat, system-ui, sans-serif; font-size: 16px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); overflow: hidden">
+
+<section style="display: flex; flex-direction: column; justify-content: center; padding: 0 96px; gap: 26px">
+<img src="/_blob/244b6a6afc10d1e7daad6e548c22cccd" alt="Barvysta" style="width: 88px; height: 88px; border-radius: 50%">
+<h1 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 56px; font-weight: 700; line-height: 1">Адмінка TV меню</h1>
+<p style="margin: 0; line-height: 1.55; color: #6B6663; max-width: 460px">Вхід для власників і адміністраторів бота @barvysta_bot. Пароль не потрібен: вхід підтверджується в Telegram.</p>
+
+<sc-if value="{{idle}}" hint-placeholder-val="{{true}}">
+<button type="button" onClick="{{start}}" style="align-self: flex-start; display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 26px; background: #E01778; color: #FFFFFF; border: 0; border-radius: 12px; font-size: 18px; font-weight: 700; cursor: pointer">
+<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"><path d="M21 4L3 11l6 2 2 6 3-4 5 4z"></path><path d="M9 13l12-9"></path></svg>
+Увійти через Telegram
+</button>
+</sc-if>
+
+<sc-if value="{{waiting}}" hint-placeholder-val="{{false}}">
+<div style="background: #FFFFFF; border: 1px solid #E6DFD9; border-radius: 16px; padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; max-width: 460px">
+<div style="display: flex; align-items: center; gap: 12px; font-weight: 700"><span style="width: 12px; height: 12px; border-radius: 50%; background: #E01778; opacity: {{dot}}; transition: opacity .6s ease"></span>Чекаємо підтвердження в Telegram</div>
+<div style="line-height: 1.5; color: #6B6663">Telegram відкрився в новій вкладці. Якщо ні, відкрийте бота за посиланням і натисніть «Start».</div>
+<a href="https://t.me/barvysta_bot" style="color: #B0125F; font-weight: 600">t.me/barvysta_bot</a>
+<div style="color: #6B6663; font-size: 14px">Посилання діє 10 хвилин.</div>
+<button type="button" onClick="{{cancel}}" style="align-self: flex-start; height: 40px; padding: 0 16px; background: #FFFFFF; border: 1px solid #8A837D; border-radius: 10px; font-weight: 600; cursor: pointer">Скасувати</button>
+</div>
+</sc-if>
+
+<sc-if value="{{done}}" hint-placeholder-val="{{false}}">
+<div style="background: #E1F0E4; color: #1B5A2A; border-radius: 16px; padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; max-width: 460px">
+<div style="font-weight: 700; font-size: 18px">Вхід виконано. Роль: власник.</div>
+<a href="Screens.dc.html" style="align-self: flex-start; display: flex; align-items: center; height: 44px; padding: 0 18px; background: #1B5A2A; color: #FFFFFF; border-radius: 10px; font-weight: 700; text-decoration: none">Відкрити адмінку</a>
+</div>
+</sc-if>
+
+<div style="border-top: 1px solid #E6DFD9; padding-top: 18px; max-width: 460px; line-height: 1.55; color: #6B6663; font-size: 14px">
+<strong style="color: #1D1D1B">Немає доступу?</strong> Попросіть власника написати боту <code style="background: #EFE9E4; padding: 1px 6px; border-radius: 4px">/addadmin 0981234567</code> з вашим номером. Потім відкрийте бота й натисніть «Поділитися номером».
+</div>
+</section>
+
+<section style="background: #1D1D1B; display: flex; align-items: center; justify-content: center">
+<div style="width: 400px; height: 700px; background: #EFE9E4; border-radius: 36px; box-shadow: 0 0 0 10px #353531, 0 30px 60px -20px rgb(0 0 0 / .6); overflow: hidden; display: flex; flex-direction: column">
+<div style="background: #FFFFFF; padding: 18px 18px 14px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #E6DFD9">
+<img src="/_blob/244b6a6afc10d1e7daad6e548c22cccd" alt="" style="width: 40px; height: 40px; border-radius: 50%">
+<div><div style="font-weight: 700">Барвиста Бариста</div><div style="font-size: 13px; color: #6B6663">бот</div></div>
+</div>
+<div style="flex: 1; padding: 18px 14px; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; font-size: 15px">
+<div style="align-self: flex-end; background: #FBDDEA; border-radius: 14px 14px 4px 14px; padding: 8px 12px">/start</div>
+<sc-if value="{{botAsk}}" hint-placeholder-val="{{true}}">
+<div style="align-self: flex-start; background: #FFFFFF; border-radius: 14px 14px 14px 4px; padding: 10px 12px; max-width: 300px; line-height: 1.45">Вхід в адмінку TV меню, розпочатий о 09:41 на сайті tv.barvysta.com.ua.<br><br>Якщо це ви, натисніть «Підтвердити». Якщо ви не починали вхід, натисніть «Це не я».</div>
+<div style="display: flex; gap: 6px; max-width: 312px">
+<button type="button" onClick="{{confirm}}" style="flex: 1; height: 44px; background: #FFFFFF; border: 1px solid #E6DFD9; border-radius: 10px; color: #B0125F; font-weight: 700; cursor: pointer">Підтвердити</button>
+<button type="button" style="flex: 1; height: 44px; background: #FFFFFF; border: 1px solid #E6DFD9; border-radius: 10px; color: #6B6663; font-weight: 600; cursor: pointer">Це не я</button>
+</div>
+</sc-if>
+<sc-if value="{{botDone}}" hint-placeholder-val="{{false}}">
+<div style="align-self: flex-start; background: #FFFFFF; border-radius: 14px 14px 14px 4px; padding: 10px 12px; max-width: 300px; line-height: 1.45">Готово. Поверніться на сайт, вхід виконано.</div>
+</sc-if>
+</div>
+<div style="background: #FFFFFF; height: 52px; border-top: 1px solid #E6DFD9; display: flex; align-items: center; padding: 0 16px; color: #8A837D">Повідомлення</div>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  state = { step: 'idle', tick: 0 };
+  componentDidMount() { this.t = setInterval(() => this.setState((s) => ({ tick: s.tick + 1 })), 700); }
+  componentWillUnmount() { clearInterval(this.t); }
+  renderVals() {
+    const s = this.state.step;
+    return {
+      idle: s === 'idle', waiting: s === 'waiting', done: s === 'done',
+      botAsk: s !== 'done', botDone: s === 'done',
+      dot: this.state.tick % 2 ? 0.25 : 1,
+      start: () => this.setState({ step: 'waiting' }),
+      cancel: () => this.setState({ step: 'idle' }),
+      confirm: () => this.setState({ step: 'done' }),
+    };
+  }
+}
+</script>
+</body>
+</html>

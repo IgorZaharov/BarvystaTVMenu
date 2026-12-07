@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Адмінка: телевізори</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&amp;family=Montserrat:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,input{font:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #E01778;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; box-sizing: border-box; background: #F7F4F1; color: #1D1D1B; font-family: Montserrat, system-ui, sans-serif; font-size: 14px; display: grid; grid-template-rows: 64px minmax(0, 1fr); overflow: hidden; position: relative">
+
+<header style="background: #1D1D1B; color: #F7F4F1; display: flex; align-items: center; gap: 18px; padding: 0 20px">
+<img src="/_blob/244b6a6afc10d1e7daad6e548c22cccd" alt="Barvysta" style="width: 38px; height: 38px; border-radius: 50%">
+<div style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 26px; font-weight: 700">TV меню</div>
+<nav style="display: flex; gap: 6px; margin-left: 12px">
+<span style="display: flex; align-items: center; background: #F7F4F1; color: #1D1D1B; border-radius: 10px; padding: 0 16px; height: 40px; font-weight: 600">Телевізори</span>
+<a href="Admin.dc.html" style="display: flex; align-items: center; color: #F7F4F1; border: 1px solid #44443F; border-radius: 10px; padding: 0 16px; height: 40px; font-weight: 600; text-decoration: none">Сторінки меню</a>
+</nav>
+<div style="margin-left: auto; display: flex; align-items: center; gap: 10px; color: #B9B2AB">
+<span>Увійшли через Telegram</span>
+<span style="background: #C9A227; color: #1D1D1B; border-radius: 999px; padding: 3px 10px; font-weight: 700">Власник</span>
+</div>
+<a href="Login.dc.html" style="display: flex; align-items: center; color: #F7F4F1; border: 1px solid #8F8983; border-radius: 10px; padding: 0 14px; height: 40px; font-weight: 600; text-decoration: none">Вийти</a>
+</header>
+
+<main style="padding: 24px 32px; display: flex; flex-direction: column; gap: 18px; min-height: 0; overflow: auto">
+<div style="display: flex; align-items: center; gap: 14px">
+<h1 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 44px; font-weight: 700; line-height: 1">Телевізори</h1>
+<span style="color: #6B6663; font-size: 15px; margin-top: 8px">{{countLabel}}</span>
+<button type="button" onClick="{{openAdd}}" style="margin-left: auto; background: #E01778; color: #FFFFFF; border: 0; border-radius: 10px; padding: 0 20px; height: 44px; font-weight: 700; cursor: pointer">+ Додати телевізор</button>
+</div>
+
+<sc-if value="{{showTip}}" hint-placeholder-val="{{false}}">
+<div style="background: #FFF4D6; border: 1px solid #E8D28A; border-radius: 12px; padding: 12px 16px; display: flex; align-items: center; gap: 14px">
+<span style="flex: 1; line-height: 1.45"><strong>{{tip}}</strong> Додайте їх до телевізора, і сторінки йтимуть по черзі.</span>
+<button type="button" onClick="{{addUnused}}" style="flex: none; height: 38px; padding: 0 14px; background: #1D1D1B; color: #FFFFFF; border: 0; border-radius: 8px; font-weight: 700; cursor: pointer">{{tipBtn}}</button>
+</div>
+</sc-if>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px">
+<sc-for list="{{tvs}}" as="t" hint-placeholder-count="2">
+<div style="background: #FFFFFF; border: 1px solid #E6DFD9; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column">
+<div style="height: 251px; background: #1D1D1B; overflow: hidden; position: relative">
+<div style="width: 1920px; height: 1080px; transform: scale(.2323); transform-origin: 0 0">
+<sc-if value="{{t.l1}}" hint-placeholder-val="{{true}}"><dc-import name="Main" hint-size="1920px,1080px"></dc-import></sc-if>
+<sc-if value="{{t.l2}}" hint-placeholder-val="{{false}}"><dc-import name="Screen2" hint-size="1920px,1080px"></dc-import></sc-if>
+<sc-if value="{{t.l3}}" hint-placeholder-val="{{false}}"><dc-import name="Page3" hint-size="1920px,1080px"></dc-import></sc-if>
+</div>
+<sc-if value="{{t.multi}}" hint-placeholder-val="{{false}}">
+<span style="position: absolute; left: 10px; bottom: 10px; background: rgb(29 29 27 / .85); color: #F7F4F1; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 600">{{t.pos}}</span>
+</sc-if>
+</div>
+<div style="padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px">
+<strong style="font-size: 18px">{{t.name}}</strong>
+<span style="margin-left: auto; background: {{t.stBg}}; color: {{t.stFg}}; border-radius: 999px; padding: 2px 10px; font-weight: 600; font-size: 12px; white-space: nowrap">{{t.status}}</span>
+</div>
+<div style="display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 3px; color: #6B6663">
+<span>Сторінки</span><span style="color: #1D1D1B; font-weight: 600">{{t.pagesLabel}}</span>
+<span>Зміна</span><span>{{t.change}}</span>
+<span>Пристрій</span><span>{{t.device}}</span>
+<span>Звʼязок</span><span style="color: {{t.seenFg}}">{{t.seen}}</span>
+<span>Офлайн-копія</span><span>{{t.cache}}</span>
+</div>
+<sc-if value="{{t.confirm}}" hint-placeholder-val="{{false}}">
+<div style="background: #FBE4E1; color: #A8201A; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-weight: 600">Видалити {{t.name}}? Телевізор забуде сторінки й покаже новий код підключення.</span>
+<div style="display: flex; gap: 8px">
+<button type="button" onClick="{{t.doRemove}}" style="height: 36px; padding: 0 14px; background: #A8201A; color: #FFFFFF; border: 0; border-radius: 8px; font-weight: 700; cursor: pointer">Видалити</button>
+<button type="button" onClick="{{t.cancel}}" style="height: 36px; padding: 0 14px; background: #FFFFFF; color: #1D1D1B; border: 1px solid #8A837D; border-radius: 8px; font-weight: 600; cursor: pointer">Скасувати</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{t.actions}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px">
+<button type="button" onClick="{{t.editPages}}" style="height: 34px; padding: 0 10px; background: #FFFFFF; border: 1px solid #8A837D; border-radius: 8px; font-weight: 600; cursor: pointer">Сторінки</button>
+<button type="button" style="height: 34px; padding: 0 10px; background: #FFFFFF; border: 1px solid #E6DFD9; border-radius: 8px; cursor: pointer">Перезавантажити</button>
+<button type="button" style="height: 34px; padding: 0 10px; background: #FFFFFF; border: 1px solid #E6DFD9; border-radius: 8px; cursor: pointer">Замінити пристрій</button>
+<button type="button" onClick="{{t.askRemove}}" style="height: 34px; padding: 0 10px; background: #FFFFFF; color: #A8201A; border: 1px solid #E6DFD9; border-radius: 8px; font-weight: 600; cursor: pointer">Видалити</button>
+</div>
+</sc-if>
+</div>
+</div>
+</sc-for>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #E6DFD9; border-radius: 16px; padding: 18px 22px; display: grid; grid-template-columns: 220px repeat(3, minmax(0, 1fr)); gap: 22px; align-items: start">
+<strong style="font-size: 16px; line-height: 1.4">Як підключити новий телевізор</strong>
+<sc-for list="{{how}}" as="h" hint-placeholder-count="3">
+<div style="display: flex; gap: 12px; line-height: 1.45">
+<span style="flex: none; width: 28px; height: 28px; border-radius: 50%; background: #FBDDEA; color: #7A0B40; display: flex; align-items: center; justify-content: center; font-weight: 700">{{h.n}}</span>
+<span>{{h.t}}</span>
+</div>
+</sc-for>
+</div>
+</main>
+
+<sc-if value="{{dlgOpen}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; inset: 0; background: rgb(29 29 27 / .5); display: flex; align-items: center; justify-content: center">
+<div role="dialog" aria-label="{{dlgTitle}}" style="width: 500px; background: #FFFFFF; border-radius: 18px; padding: 24px 28px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 24px 48px -16px rgb(0 0 0 / .5)">
+<h2 style="margin: 0; font-size: 22px; font-weight: 700">{{dlgTitle}}</h2>
+<sc-if value="{{isAdd}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="f-code" style="font-weight: 600">Код з екрана телевізора</label>
+<input id="f-code" value="{{code}}" onChange="{{onCode}}" maxlength="6" autocomplete="off" style="height: 52px; padding: 0 14px; border: 1px solid #8A837D; border-radius: 10px; font-size: 26px; font-weight: 700; letter-spacing: .3em; text-transform: uppercase; box-sizing: border-box">
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="f-name" style="font-weight: 600">Назва</label>
+<input id="f-name" value="{{newName}}" onChange="{{onName}}" style="height: 44px; padding: 0 12px; border: 1px solid #8A837D; border-radius: 10px; font-size: 16px; box-sizing: border-box">
+</div>
+</sc-if>
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px">
+<legend style="font-weight: 600; padding: 0 0 6px">Сторінки, по черзі</legend>
+<sc-for list="{{pageOpts}}" as="p" hint-placeholder-count="3">
+<label style="display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 12px; border: 1px solid {{p.border}}; border-radius: 10px; cursor: pointer">
+<input type="checkbox" checked="{{p.on}}" onChange="{{p.toggle}}" style="width: 18px; height: 18px; accent-color: #E01778">
+<span style="flex: 1">{{p.name}}</span>
+<sc-if value="{{p.on}}" hint-placeholder-val="{{true}}"><span style="width: 24px; height: 24px; border-radius: 50%; background: #E01778; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">{{p.num}}</span></sc-if>
+</label>
+</sc-for>
+</fieldset>
+<sc-if value="{{showSec}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="f-sec" style="font-weight: 600">{{secLabel}}</label>
+<input id="f-sec" type="range" min="10" max="120" step="5" value="{{sec}}" onChange="{{onSec}}" style="accent-color: #E01778">
+<div style="display: flex; justify-content: space-between; color: #6B6663; font-size: 12px"><span>10 с</span><span>2 хв</span></div>
+</div>
+</sc-if>
+<div style="color: {{hintCol}}; line-height: 1.45">{{hint}}</div>
+<div style="display: flex; gap: 10px; justify-content: flex-end">
+<button type="button" onClick="{{closeDlg}}" style="height: 44px; padding: 0 18px; background: #FFFFFF; border: 1px solid #8A837D; border-radius: 10px; font-weight: 600; cursor: pointer">Скасувати</button>
+<button type="button" onClick="{{save}}" style="height: 44px; padding: 0 20px; background: #E01778; color: #FFFFFF; border: 0; border-radius: 10px; font-weight: 700; cursor: pointer">{{saveLabel}}</button>
+</div>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  state = {
+    tvs: [
+      { id: 1, name: 'TV 1', pages: [1], sec: 30, device: 'Google TV Streamer · 1.0.0 · 1920×1080', seen: '12 с тому', cache: 'готова · 4 МБ', fresh: false, offline: false },
+      { id: 2, name: 'TV 2', pages: [2, 3], sec: 30, device: 'Google TV Streamer · 1.0.0 · 1920×1080', seen: 'немає Wi-Fi 3 хв, показує версію від 09:40', cache: 'готова · 14 МБ, з відео', fresh: false, offline: true },
+    ],
+    tick: 0, dlg: null, code: '', newName: 'TV 3', sel: [1], sec: 30, confirm: null, err: '',
+  };
+  componentDidMount() { this.t = setInterval(() => this.setState((s) => ({ tick: s.tick + 1 })), 4000); }
+  componentWillUnmount() { clearInterval(this.t); }
+  renderVals() {
+    const st = this.state;
+    const PN = { 1: 'Кава', 2: 'Сезонне, чай, їжа', 3: 'Зима, відео' };
+    const n = st.tvs.length;
+    const unused = [1, 2, 3].filter((p) => !st.tvs.some((t) => t.pages.includes(p)));
+    const isAdd = st.dlg === 'add';
+    const editTv = st.tvs.find((t) => t.id === st.dlg);
+    const nextId = Math.max(0, ...st.tvs.map((x) => x.id)) + 1;
+    return {
+      countLabel: n + (n === 1 ? ' телевізор' : n > 1 && n < 5 ? ' телевізори' : ' телевізорів'),
+      showTip: unused.length > 0 && n > 0,
+      tip: 'Жоден телевізор не показує: ' + unused.map((p) => '«' + PN[p] + '»').join(', ') + '.',
+      tipBtn: n > 0 ? 'Додати до ' + st.tvs[0].name : '',
+      addUnused: () => this.setState({ tvs: st.tvs.map((t, i) => (i === 0 ? { ...t, pages: t.pages.concat(unused) } : t)) }),
+      tvs: st.tvs.map((t) => {
+        const k = st.tick % t.pages.length;
+        const cur = t.pages[k];
+        const multi = t.pages.length > 1;
+        return {
+          name: t.name,
+          l1: cur === 1, l2: cur === 2, l3: cur === 3,
+          multi, pos: 'Сторінка ' + (k + 1) + ' з ' + t.pages.length,
+          pagesLabel: t.pages.map((p) => PN[p]).join(' → '),
+          change: multi ? 'кожні ' + t.sec + ' с' : 'одна сторінка, без зміни',
+          device: t.device,
+          seen: t.seen, seenFg: t.offline ? '#7A5A00' : '#6B6663',
+          cache: t.cache,
+          status: t.fresh ? 'Щойно підключено' : t.offline ? 'Офлайн' : 'Онлайн',
+          stBg: t.fresh ? '#FBDDEA' : t.offline ? '#FFF4D6' : '#E1F0E4', stFg: t.fresh ? '#7A0B40' : t.offline ? '#7A5A00' : '#1B5A2A',
+          confirm: st.confirm === t.id, actions: st.confirm !== t.id,
+          editPages: () => this.setState({ dlg: t.id, sel: t.pages.slice(), sec: t.sec, err: '' }),
+          askRemove: () => this.setState({ confirm: t.id }),
+          cancel: () => this.setState({ confirm: null }),
+          doRemove: () => this.setState({ tvs: st.tvs.filter((x) => x.id !== t.id), confirm: null }),
+        };
+      }),
+      how: [
+        { n: 1, t: 'Встановіть застосунок Barvysta TV на приставку й підключіть її до телевізора.' },
+        { n: 2, t: 'Увімкніть приставку. Застосунок відкриється сам і покаже код із 6 символів.' },
+        { n: 3, t: 'Натисніть «Додати телевізор», введіть код, назву й виберіть сторінки.' },
+      ],
+      openAdd: () => this.setState({ dlg: 'add', code: '', err: '', sel: unused.length ? unused.slice() : [1], sec: 30, newName: 'TV ' + nextId }),
+      closeDlg: () => this.setState({ dlg: null }),
+      dlgOpen: st.dlg !== null,
+      isAdd,
+      dlgTitle: isAdd ? 'Додати телевізор' : 'Сторінки: ' + (editTv ? editTv.name : ''),
+      saveLabel: isAdd ? 'Підключити' : 'Зберегти',
+      code: st.code,
+      onCode: (e) => this.setState({ code: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6), err: '' }),
+      newName: st.newName,
+      onName: (e) => this.setState({ newName: e.target.value }),
+      pageOpts: [1, 2, 3].map((k) => {
+        const i = st.sel.indexOf(k);
+        return {
+          name: PN[k], on: i >= 0, num: i + 1, border: i >= 0 ? '#E01778' : '#E6DFD9',
+          toggle: () => this.setState({ sel: i >= 0 ? st.sel.filter((x) => x !== k) : st.sel.concat(k), err: '' }),
+        };
+      }),
+      showSec: st.sel.length > 1,
+      secLabel: 'Зміна сторінок кожні ' + st.sec + ' с',
+      sec: st.sec,
+      onSec: (e) => this.setState({ sec: Number(e.target.value) }),
+      hint: st.err || (isAdd ? 'Код показує телевізор, якого ще немає в списку. Код діє 15 хвилин.' : 'Сторінки йдуть по черзі в порядку номерів. Зміни зʼявляться на телевізорі за 15 с.'),
+      hintCol: st.err ? '#A8201A' : '#6B6663',
+      save: () => {
+        if (isAdd && st.code.length !== 6) return this.setState({ err: 'Введіть усі 6 символів коду з екрана телевізора.' });
+        if (st.sel.length === 0) return this.setState({ err: 'Виберіть хоча б одну сторінку.' });
+        if (isAdd) {
+          return this.setState({
+            dlg: null,
+            tvs: st.tvs.concat({ id: nextId, name: st.newName.trim() || 'TV ' + nextId, pages: st.sel.slice(), sec: st.sec, device: 'Xiaomi TV Box S · 1.0.0 · 1920×1080', seen: 'щойно', cache: 'завантажується: фото й відео', fresh: true, offline: false }),
+          });
+        }
+        this.setState({ dlg: null, tvs: st.tvs.map((t) => (t.id === st.dlg ? { ...t, pages: st.sel.slice(), sec: st.sec } : t)) });
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>TV 1 · Кава</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&amp;family=Montserrat:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div ref="{{setRoot}}" style="width: 1920px; height: 1080px; box-sizing: border-box; background: #1D1D1B; color: #F7F4F1; font-family: Montserrat, system-ui, sans-serif; padding: 50px 72px 44px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .64fr) 456px; gap: 48px; overflow: hidden">
+
+<section style="display: flex; flex-direction: column; min-width: 0">
+<div data-rise="1" style="display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 108px); align-items: end; padding-bottom: 14px; border-bottom: 2px solid #44443F">
+<h1 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; font-size: 112px; line-height: .86; letter-spacing: -.01em">Кава</h1>
+<sc-for list="{{sizes}}" as="z" hint-placeholder-count="3">
+<div style="text-align: center">
+<div style="font-size: 34px; font-weight: 700; color: #C9A227; line-height: 1.1">{{z.k}}</div>
+<div style="font-size: 16px; color: #B9B2AB; white-space: nowrap">{{z.n}}</div>
+</div>
+</sc-for>
+</div>
+<sc-for list="{{sized}}" as="r" hint-placeholder-count="4">
+<div data-rise="1" style="display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 108px); align-items: center; height: 66px; border-bottom: 1px solid #2E2E2B">
+<div style="font-size: 32px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.name}}</div>
+<sc-for list="{{r.cells}}" as="c" hint-placeholder-count="3">
+<div data-chg="{{c.chg}}" style="text-align: center; font-size: 38px; font-weight: 600; font-variant-numeric: tabular-nums; color: {{c.col}}">{{c.v}}</div>
+</sc-for>
+</div>
+</sc-for>
+<h2 data-rise="1" style="margin: 40px 0 8px; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; font-size: 60px; line-height: 1">Класика</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px">
+<sc-for list="{{classic}}" as="r" hint-placeholder-count="8">
+<div data-rise="1" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 62px; border-bottom: 1px solid #2E2E2B">
+<span style="font-size: 30px; font-weight: 500; white-space: nowrap">{{r.name}}</span>
+<span style="font-size: 36px; font-weight: 600; font-variant-numeric: tabular-nums">{{r.v}}</span>
+</div>
+</sc-for>
+</div>
+<div style="margin-top: auto; display: flex; align-items: center; gap: 18px">
+<img src="/_blob/244b6a6afc10d1e7daad6e548c22cccd" alt="Barvysta" style="width: 60px; height: 60px; border-radius: 50%">
+<div style="font-size: 18px; color: #B9B2AB; line-height: 1.4">Ціни в гривнях, з кавою «Купаж» і молоком «Бариста».<br>Інше зерно, молоко й сиропи: дивіться «Додатки».</div>
+</div>
+</section>
+
+<section data-rise="1" style="background: #2A2A27; border-radius: 24px; padding: 26px 30px; display: flex; flex-direction: column; gap: 14px; min-width: 0">
+<h2 style="margin: 0 0 2px; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; font-size: 60px; line-height: 1">Додатки</h2>
+<sc-for list="{{addons}}" as="g" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column">
+<div style="font-size: 23px; font-weight: 700; color: #C9A227; padding-bottom: 4px; border-bottom: 1px solid #44443F">{{g.title}}</div>
+<sc-for list="{{g.rows}}" as="a" hint-placeholder-count="3">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 4px 0 0; font-size: 23px">
+<span>{{a.n}}</span>
+<span style="color: {{a.col}}; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums">{{a.p}}</span>
+</div>
+</sc-for>
+<sc-if value="{{g.note}}" hint-placeholder-val="{{false}}">
+<div style="font-size: 18px; color: #B9B2AB; line-height: 1.35; padding-top: 6px">{{g.note}}</div>
+</sc-if>
+</div>
+</sc-for>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 24px; min-width: 0">
+<div data-rise="1">
+<dc-import name="Slides" title="Не кава" items="{{nonCoffee}}" interval="{{6}}" w="{{456}}" h="{{760}}" photo-h="{{480}}" hint-size="456px,760px"></dc-import>
+</div>
+<div data-rise="1" style="flex: 1; background: #F0549A; color: #1D1D1B; border-radius: 24px; padding: 24px 28px; display: flex; flex-direction: column; justify-content: center; gap: 6px">
+<div style="font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; font-size: 44px; line-height: 1">Наше меню онлайн</div>
+<div style="font-size: 22px; font-weight: 600">app.barvysta.com.ua</div>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  componentDidMount() { this.play(); }
+  componentWillUnmount() { (this.anims || []).forEach((a) => a.cancel()); }
+  play() {
+    const r = this.root;
+    if (!r || !r.animate) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const A = (this.anims = []);
+    r.querySelectorAll('[data-rise="1"]').forEach((el, i) => A.push(el.animate(
+      [{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }],
+      { duration: 700, delay: i * 50, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' })));
+    r.querySelectorAll('[data-chg="1"]').forEach((el) => A.push(el.animate([
+      { transform: 'scale(1)', color: '#F7F4F1', textShadow: 'none', offset: 0 },
+      { transform: 'scale(1.2)', color: '#F0549A', textShadow: '0 0 26px rgb(240 84 154 / .75)', offset: 0.05 },
+      { transform: 'scale(1)', color: '#F0549A', textShadow: '0 0 12px rgb(240 84 154 / .4)', offset: 0.3 },
+      { transform: 'scale(1)', color: '#F7F4F1', textShadow: 'none', offset: 0.5 },
+      { transform: 'scale(1)', color: '#F7F4F1', textShadow: 'none', offset: 1 }],
+      { duration: 8000, delay: 1800, iterations: Infinity })));
+  }
+  renderVals() {
+    if (!this.sr) this.sr = (el) => { this.root = el; };
+    // Poster: sizes are separate products named «… Маленьке / Середній / Великий».
+    const row = (name, s, m, l, chg) => ({
+      name,
+      cells: [s, m, l].map((v, i) => ({ v: v || '·', col: v ? '#F7F4F1' : '#5A5A55', chg: chg === i ? '1' : '' })),
+    });
+    const mute = '#F7F4F1';
+    const acc = '#F0549A';
+    return {
+      setRoot: this.sr,
+      sizes: [{ k: 'S', n: 'маленька' }, { k: 'M', n: 'середня' }, { k: 'L', n: 'велика' }],
+      sized: [
+        row('Американо', 45, 0, 55),
+        row('Американо з молоком', 50, 0, 65),
+        row('Капучино', 57, 0, 90, 2),
+        row('Лате', 60, 72, 100),
+      ],
+      classic: [
+        { name: 'Еспресо', v: 40 }, { name: 'Допіо', v: 60 },
+        { name: 'Еспресо макіато', v: 45 }, { name: 'Допіо з молоком', v: 65 },
+        { name: 'Флет уайт', v: 75 }, { name: 'Раф', v: 85 },
+        { name: 'Фільтр-кава', v: 70 }, { name: 'Бейбічино', v: 29 },
+      ],
+      addons: [
+        { title: 'Зерно', note: '', rows: [
+          { n: 'Купаж', p: 'у ціні', col: mute }, { n: 'Арабіка', p: 'від +5', col: acc }, { n: 'Декаф', p: 'від +10', col: acc }] },
+        { title: 'Молоко', note: 'Рослинне: кокосове, бананове, карамельне, мигдальне', rows: [
+          { n: 'Бариста', p: 'у ціні', col: mute }, { n: 'Безлактозне', p: '+8', col: acc }, { n: 'Рослинне', p: 'від +25', col: acc }] },
+        { title: 'Сироп Monin', note: '23 смаки, серед них ваніль, солона карамель, лаванда, лісовий горіх', rows: [
+          { n: 'Будь-який смак', p: '+15', col: acc }] },
+        { title: 'До напою', note: '', rows: [
+          { n: 'Лимон', p: '+8', col: acc }, { n: 'Маршмелоу', p: '+10', col: acc }, { n: 'Мед', p: '+15', col: acc },
+          { n: 'Фруктове пюре', p: '+20', col: acc }, { n: 'Збиті вершки', p: '+35', col: acc }] },
+      ],
+      nonCoffee: [
+        { name: 'Матча лате', sub: 'Молоко на вибір', img: '/_blob/1e0d89ce57bc0cacfa09ff24cc9355b9', prices: [{ k: '', v: 100 }] },
+        { name: 'Вакоча', sub: 'Молоко на вибір', img: '/_blob/1b19ffa3982c07330069f29c1ebd7883', prices: [{ k: '', v: 100 }] },
+        { name: 'Ходзича', sub: 'Молоко на вибір', img: '/_blob/e3a55554705cccb0d9080407ea70f2d6', prices: [{ k: '', v: 100 }] },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>
