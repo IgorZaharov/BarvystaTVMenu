@@ -7,6 +7,8 @@ compatibility_date = "2026-10-01"
 [vars]
 # The mobile API. The TV project reads the menu and the media list from it server to server. It never holds the Poster token.
 MENU_API_BASE = "https://app.barvysta.com.ua"
+# Fail closed: only ENVIRONMENT=dev (set in .dev.vars for local work) turns on the dev routes in src/server/dev.ts.
+ENVIRONMENT = "production"
 
 [[d1_databases]]
 binding = "DB"

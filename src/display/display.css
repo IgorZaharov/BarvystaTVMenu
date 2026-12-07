@@ -1,0 +1,169 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #1d1d1b;
+  overflow: hidden;
+  cursor: none;
+}
+.stage-wrap {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1920px;
+  height: 1080px;
+  transform-origin: center;
+  background: #1d1d1b;
+}
+.page {
+  position: absolute;
+  inset: 0;
+  transition: opacity 1.2s ease;
+}
+
+/* messages and the pairing screen (design/mockup/project/Pair.dc.html) */
+.msg,
+.pair {
+  width: 1920px;
+  height: 1080px;
+  box-sizing: border-box;
+  color: #f7f4f1;
+  font-family: Montserrat, system-ui, sans-serif;
+}
+.msg {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  text-align: center;
+  padding: 0 240px;
+}
+.msg img {
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+}
+.msg h1,
+.pair h1 {
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 700;
+  font-size: 104px;
+  line-height: 0.95;
+}
+.msg p {
+  margin: 0;
+  font-size: 32px;
+  line-height: 1.4;
+  color: #b9b2ab;
+}
+.pair {
+  padding: 96px 120px 64px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 760px;
+  grid-template-rows: minmax(0, 1fr) auto;
+  column-gap: 120px;
+}
+.pair-left,
+.pair-right {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+.pair-left {
+  gap: 40px;
+}
+.pair-logo {
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+}
+.pair ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.pair li {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  font-size: 32px;
+  line-height: 1.3;
+}
+.pair li span:first-child {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #2a2a27;
+  color: #f0549a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+.pair-card {
+  background: #2a2a27;
+  border-radius: 32px;
+  padding: 56px 56px 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  box-shadow: 0 0 0 2px #f0549a;
+}
+.pair-label {
+  font-size: 28px;
+  color: #b9b2ab;
+}
+.pair-code {
+  display: flex;
+  gap: 12px;
+}
+.pair-code div {
+  width: 84px;
+  height: 120px;
+  border-radius: 16px;
+  background: #1d1d1b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 76px;
+  font-weight: 700;
+}
+.pair-wait {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 26px;
+}
+.pair-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #f0549a;
+  transition: opacity 0.8s ease;
+}
+.pair-left-time {
+  font-size: 22px;
+  color: #b9b2ab;
+}
+.pair-foot {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 40px;
+  font-size: 20px;
+  color: #8f8983;
+  padding-top: 24px;
+  border-top: 1px solid #353531;
+}

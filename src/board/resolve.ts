@@ -10,16 +10,17 @@ import type { BoardSettings, Page, Section, SeasonChoice } from './types';
 
 export type ResolvedSection =
   | { type: 'sizes'; id: string; title: string; heads: ('S' | 'M' | 'L')[]; rows: Entry[] }
-  | { type: 'list'; id: string; title: string; rows: Entry[] }
+  | { type: 'list'; id: string; title: string; style: 'rows' | 'rows2' | 'chips'; rows: Entry[] }
   | { type: 'addons'; id: string; title: string; groups: AddonGroup[] }
   | { type: 'slides'; id: string; title: string; interval: number; logo: boolean; zoom: boolean; items: Entry[] }
   | { type: 'video'; id: string; title: string; logo: boolean; videos: MediaVideo[] }
   | { type: 'season'; id: string; title: string; season: Season; heads: ('S' | 'M' | 'L')[]; sized: Entry[]; rows: Entry[] }
-  | { type: 'banner'; id: string; title: string; text: string };
+  | { type: 'banner'; id: string; title: string; text: string }
+  | { type: 'note'; id: string; text: string; logo: boolean };
 
 export interface ResolvedPage {
   name: string;
-  columns: { width: number; sections: ResolvedSection[] }[];
+  columns: { width: number; px?: number; title?: string; sections: ResolvedSection[] }[];
 }
 
 export interface ResolveInput {
@@ -54,7 +55,7 @@ export function resolvePage({ page, menu, settings, media }: ResolveInput): Reso
       }
       case 'list': {
         const rows = arrange(toEntries(itemsOf(s.categoryIds)).filter((e) => !e.sizes), s.order, s.hidden);
-        return rows.length ? { type: 'list', id: s.id, title: s.title, rows } : null;
+        return rows.length ? { type: 'list', id: s.id, title: s.title, style: s.style, rows } : null;
       }
       case 'addons': {
         const drinks = menu.items.filter((i) => catOn(i.categoryId) && !hiddenItems.has(i.id));
@@ -86,13 +87,40 @@ export function resolvePage({ page, menu, settings, media }: ResolveInput): Reso
       }
       case 'banner':
         return { type: 'banner', id: s.id, title: s.title, text: s.text };
+      case 'note':
+        return { type: 'note', id: s.id, text: s.text, logo: s.logo };
     }
   };
 
   return {
     name: page.name,
-    columns: page.columns.map((c) => ({ width: c.width, sections: c.sections.map(one).filter((x): x is ResolvedSection => !!x) })),
+    columns: page.columns.map((c) => ({ width: c.width, px: c.px, title: c.title, sections: c.sections.map(one).filter((x): x is ResolvedSection => !!x) })),
   };
+}
+
+/** Prices of a page as `<entry key>:<size or "">` → kopecks. */
+function priceMap(pages: ResolvedPage[]): Map<string, number> {
+  const out = new Map<string, number>();
+  const put = (e: Entry) => {
+    if (e.price !== null) out.set(e.key + ':', e.price);
+    for (const [k, v] of Object.entries(e.sizes ?? {})) if (v !== undefined) out.set(`${e.key}:${k}`, v);
+  };
+  for (const p of pages)
+    for (const c of p.columns)
+      for (const s of c.sections) {
+        if (s.type === 'sizes' || s.type === 'list') s.rows.forEach(put);
+        if (s.type === 'season') [...s.sized, ...s.rows].forEach(put);
+        if (s.type === 'slides') s.items.forEach(put);
+      }
+  return out;
+}
+
+/** Price keys whose price differs between two versions (new rows do not count). */
+export function changedPrices(prev: ResolvedPage[], next: ResolvedPage[]): Set<string> {
+  const a = priceMap(prev);
+  const out = new Set<string>();
+  for (const [k, v] of priceMap(next)) if (a.has(k) && a.get(k) !== v) out.add(k);
+  return out;
 }
 
 /** Every photo and video a resolved page uses: the files the TV keeps for offline work. */

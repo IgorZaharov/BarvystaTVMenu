@@ -5,5 +5,5 @@
     "types": ["@cloudflare/workers-types"]
   },
   "include": ["./**/*.ts", "../src/server", "../src/board"],
-  "exclude": []
+  "exclude": ["../src/board/view"]
 }

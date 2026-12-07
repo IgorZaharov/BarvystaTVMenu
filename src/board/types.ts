@@ -19,7 +19,9 @@ const Rows = {
 };
 
 export const SizesSection = z.object({ id: Id, type: z.literal('sizes'), title: Title, ...Rows });
-export const ListSection = z.object({ id: Id, type: z.literal('list'), title: Title, ...Rows });
+/** rows: one column; rows2: two columns; chips: one card with the common price and the names as chips (teas). */
+export const ListStyle = z.enum(['rows', 'rows2', 'chips']);
+export const ListSection = z.object({ id: Id, type: z.literal('list'), title: Title, style: ListStyle.default('rows'), ...Rows });
 
 export const AddonKind = z.enum(['bean', 'milk', 'syrup', 'extras']);
 export type AddonKind = z.infer<typeof AddonKind>;
@@ -72,7 +74,10 @@ export const SeasonSection = z.object({
 
 export const BannerSection = z.object({ id: Id, type: z.literal('banner'), title: Title, text: z.string().max(120).default('') });
 
-export const Section = z.discriminatedUnion('type', [SizesSection, ListSection, AddonsSection, SlidesSection, VideoSection, SeasonSection, BannerSection]);
+/** Small text at the bottom of a column, with the logo («Ціни в гривнях…»). */
+export const NoteSection = z.object({ id: Id, type: z.literal('note'), text: z.string().min(1).max(200), logo: z.boolean().default(true) });
+
+export const Section = z.discriminatedUnion('type', [SizesSection, ListSection, AddonsSection, SlidesSection, VideoSection, SeasonSection, BannerSection, NoteSection]);
 export type Section = z.infer<typeof Section>;
 
 export const Page = z
@@ -81,7 +86,17 @@ export const Page = z
     /** Which season the `season` sections and season slides of this page show. */
     season: SeasonChoice.default('auto'),
     columns: z
-      .array(z.object({ width: z.number().positive().max(10), sections: z.array(Section).max(8) }))
+      .array(
+        z.object({
+          /** Share of the free width (like CSS fr). */
+          width: z.number().positive().max(10),
+          /** Fixed width in pixels of the 1920 stage, for a card column; wins over width. */
+          px: z.number().int().min(200).max(1200).optional(),
+          /** Big heading over the column («Чай»). */
+          title: Title.optional(),
+          sections: z.array(Section).max(8),
+        }),
+      )
       .min(1)
       .max(3),
   })

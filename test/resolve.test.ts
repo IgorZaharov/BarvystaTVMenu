@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { additionGroups, groupKind } from '../src/board/additions';
+import { addonRows, additionGroups, groupKind, sentence } from '../src/board/additions';
 import { arrange, splitSize, toEntries } from '../src/board/entries';
 import { addonPrice, boardPrice } from '../src/board/format';
 import { Menu, videoId, type MediaList } from '../src/board/menu';
@@ -215,5 +215,31 @@ describe('board prices', () => {
     expect(boardPrice(4550)).toBe('45,50');
     expect(addonPrice(0, 0)).toBe('у ціні');
     expect(addonPrice(0, 1500)).toBe('до +15');
+  });
+});
+
+describe('short addition rows for the board', () => {
+  const rows = (kind: 'bean' | 'milk' | 'syrup' | 'extras') => {
+    const extras = menu.items.filter((i) => i.categoryId === EXTRAS);
+    const g = additionGroups(menu.items, [kind], extras)[0]!;
+    const r = addonRows(g);
+    return { ...r, text: r.rows.map((x) => `${x.name} ${addonPrice(x.min, x.max)}`) };
+  };
+
+  it('matches the approved mockup', () => {
+    expect(rows('bean').text).toEqual(['Купаж у ціні', 'Арабіка від +5', 'Декаф від +10']);
+    const milk = rows('milk');
+    expect(milk.text).toEqual(['Бариста у ціні', 'Безлактозне +8', 'Рослинне від +25']);
+    expect(milk.note).toBe('Рослинне: бананове, карамельне, кокосове, мигдальне');
+    const syrup = rows('syrup');
+    expect(syrup.text).toEqual(['Будь-який смак +15']);
+    expect(syrup.note).toMatch(/^\d+ смак(и|ів)?, серед них /);
+    expect(rows('extras').text).toEqual(['Лимон +8', 'Маршмелоу +10', 'Мед +15', 'Пюре +20', 'Збиті вершки +35']);
+  });
+
+  it('writes names in sentence case but keeps quoted names', () => {
+    expect(sentence('Еспресо Макіато')).toBe('Еспресо макіато');
+    expect(sentence('Рулет «Снікерс»')).toBe('Рулет «Снікерс»');
+    expect(sentence('Бургери "Паніні Гриль" Курка')).toBe('Бургери "Паніні Гриль" курка');
   });
 });
