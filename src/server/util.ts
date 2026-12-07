@@ -28,13 +28,13 @@ const UPSTREAM_TTL_S = 60;
  * GET <base><path>, validated, kept in the edge cache for UPSTREAM_TTL_S.
  * Server to server: the mobile API allows browser (CORS) calls only in development.
  */
-export async function upstream<T>(base: string, path: string, schema: { parse: (v: unknown) => T }): Promise<T> {
+export async function upstream<T>(base: string, path: string, schema: { parse: (v: unknown) => T }, headers: Record<string, string> = {}): Promise<T> {
   const url = base.replace(/\/+$/, '') + path;
   const cache = typeof caches !== 'undefined' ? (caches as unknown as { default?: Cache }).default : undefined;
   const key = new Request(url);
   const hit = await cache?.match(key);
   if (hit) return schema.parse(await hit.json());
-  const res = await fetch(url, { headers: { accept: 'application/json' } });
+  const res = await fetch(url, { headers: { accept: 'application/json', ...headers } });
   if (!res.ok) throw new Error(`upstream ${path}: HTTP ${res.status}`);
   const body = schema.parse(await res.json());
   await cache?.put(key, new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json', 'cache-control': `max-age=${UPSTREAM_TTL_S}` } }));

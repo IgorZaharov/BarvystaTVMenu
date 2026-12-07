@@ -24,10 +24,28 @@ npm run preview
 
 `npm run preview` builds the site and runs it with the API on http://127.0.0.1:8788. Before the first run, apply the D1 schema with `npm run migrate:local`.
 
+## Local work without Telegram
+
+Put `ENVIRONMENT=dev` in `.dev.vars`. This turns on the dev routes, which answer 404 in production:
+
+- `POST /api/dev/seed` puts the 3 mockup pages into an empty database.
+- `POST /api/dev/login` signs you in to the admin as an owner. The sign-in page also shows a button for it.
+- `POST /api/dev/pair` pairs a TV without the admin.
+
+## Admin sign-in
+
+Owners and administrators of @barvysta_bot sign in through the bot. The bot and its admin list live in the mobile API, so this project calls the mobile API with a shared secret. `src/server/auth.ts` describes the routes that the mobile API must have (`/v1/tv-admin/start`, `/v1/tv-admin/poll`, `/v1/tv-admin/role/:telegramId`). Set the same secret in both projects:
+
+```powershell
+npx wrangler pages secret put TV_ADMIN_SECRET
+```
+
+With the secret, the TVs also read `GET /v1/tv/menu` from the mobile API. That menu has the seasonal categories that are out of their dates, so a page can show a fixed season. Until that route exists, the TVs use the public menu.
+
 ## Layout
 
 - `src/board/`: the menu logic that the display, the admin preview and the tests share. `resolve.ts` turns a page and the menu into what the TV draws.
-- `src/server/app.ts`: the API. `functions/api/[[route]].ts` serves it at `/api/*`.
+- `src/server/app.ts`: the API. `functions/api/[[route]].ts` serves it at `/api/*`. `auth.ts` is the admin sign-in, `admin.ts` the admin API, `screens.ts` the TV pairing, poll and bundles.
 - `src/display/`: the TV page at `/s`.
 - `src/admin/`: the admin site at `/admin`.
 - `migrations/`: the D1 schema.

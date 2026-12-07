@@ -69,6 +69,25 @@ export async function pairScreen(
   return { ok: true, screenId: id };
 }
 
+/**
+ * "Замінити пристрій": a new box takes the place of a TV, with the same name and pages. The old box loses its token,
+ * gets 401 on its next poll and shows a pairing code.
+ */
+export async function replaceDevice(db: D1Database, screenId: number, rawCode: string, at = now()): Promise<{ ok: true } | { ok: false; error: 'CODE_UNKNOWN' | 'CODE_EXPIRED' | 'SCREEN_UNKNOWN' }> {
+  const code = rawCode.trim().toUpperCase();
+  const p = await db.prepare('SELECT device_id, expires_at, screen_id FROM pairings WHERE code = ?').bind(code).first<{ device_id: string; expires_at: number; screen_id: number | null }>();
+  if (!p || p.screen_id !== null) return { ok: false, error: 'CODE_UNKNOWN' };
+  if (p.expires_at <= at) return { ok: false, error: 'CODE_EXPIRED' };
+  const token = randomToken();
+  const r = await db
+    .prepare('UPDATE screens SET device_id = ?, device_token_hash = ?, paired_at = ?, last_seen = NULL, last_version = NULL, app_version = NULL, resolution = NULL, offline_status = NULL, command = NULL WHERE id = ?')
+    .bind(p.device_id, await sha256Hex(token), at, screenId)
+    .run();
+  if (r.meta.changes !== 1) return { ok: false, error: 'SCREEN_UNKNOWN' };
+  await db.prepare('UPDATE pairings SET screen_id = ?, token = ? WHERE code = ?').bind(screenId, token, code).run();
+  return { ok: true };
+}
+
 /** The TV asks whether its code was entered. The token is handed out once and then deleted. */
 export async function pollPairing(db: D1Database, code: string, deviceId: string, at = now()): Promise<{ status: 'pending' | 'expired' } | { status: 'paired'; token: string }> {
   const p = await db.prepare('SELECT expires_at, screen_id, token FROM pairings WHERE code = ? AND device_id = ?').bind(code, deviceId).first<{ expires_at: number; screen_id: number | null; token: string | null }>();
@@ -95,6 +114,26 @@ export async function screenByToken(db: D1Database, token: string): Promise<Scre
   return db.prepare('SELECT id, name, page_seconds, command, bundle_hash FROM screens WHERE device_token_hash = ?').bind(await sha256Hex(token)).first<ScreenRow>();
 }
 
+// ---- menu ------------------------------------------------------------------------------------------------------
+
+/**
+ * The menu for the TVs. With TV_ADMIN_SECRET: the TV menu of the mobile API (`/v1/tv/menu`), which also has the
+ * seasonal categories that are out of their dates (`shown: false`), so a page can show a fixed season.
+ * Without the secret, or if that route fails (not deployed yet): the public menu.
+ */
+export async function fetchMenu(env: Env): Promise<Menu> {
+  if (env.TV_ADMIN_SECRET) {
+    try {
+      return await upstream(env.MENU_API_BASE, '/v1/tv/menu?lang=uk', Menu, { 'x-tv-admin-secret': env.TV_ADMIN_SECRET });
+    } catch {
+      // Fall back to the public menu.
+    }
+  }
+  return upstream(env.MENU_API_BASE, '/v1/menu?lang=uk', Menu);
+}
+
+export const fetchMedia = (env: Env): Promise<MediaList> => upstream(env.MENU_API_BASE, '/v1/media/signin', MediaList);
+
 // ---- bundles ---------------------------------------------------------------------------------------------------
 
 export async function readSettings(db: D1Database): Promise<BoardSettings> {
@@ -113,9 +152,9 @@ export async function buildBundle(env: Env, screen: ScreenRow): Promise<Bundle> 
   ).results;
   const [settings, menu, media] = await Promise.all([
     readSettings(env.DB),
-    upstream(env.MENU_API_BASE, '/v1/menu?lang=uk', Menu),
+    fetchMenu(env),
     // A video card without the media list shows nothing; the menu still works.
-    upstream(env.MENU_API_BASE, '/v1/media/signin', MediaList).catch(() => null),
+    fetchMedia(env).catch(() => null),
   ]);
   return {
     screen: { id: screen.id, name: screen.name, pageSeconds: screen.page_seconds },

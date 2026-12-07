@@ -1,11 +1,12 @@
 /**
  * Dev-only routes, on only when ENVIRONMENT is "dev" (.dev.vars). They let a developer fill a local database and
- * pair a TV before the admin site exists. Production answers 404.
+ * pair a TV without the admin site, and sign in to the admin without Telegram. Production answers 404.
  */
 import { Hono } from 'hono';
 import { z } from 'zod';
 import { SEED_PAGES, SEED_SETTINGS } from '../board/seed';
 import { Page } from '../board/types';
+import { createSession, setSessionCookie } from './auth';
 import type { AppEnv } from './env';
 import { pairScreen } from './screens';
 
@@ -43,4 +44,10 @@ devRoutes.post('/pair', async (c) => {
   if (!body.success) return c.json({ error: 'VALIDATION' }, 400);
   const r = await pairScreen(c.env.DB, body.data);
   return r.ok ? c.json(r) : c.json(r, 400);
+});
+
+/** Signs in as an owner (Telegram id 0), for local work before the bot routes exist. */
+devRoutes.post('/login', async (c) => {
+  setSessionCookie(c, await createSession(c.env.DB, { telegramId: 0, role: 'owner' }));
+  return c.json({ telegramId: 0, role: 'owner' });
 });
