@@ -13,5 +13,5 @@ ENVIRONMENT = "production"
 [[d1_databases]]
 binding = "DB"
 database_name = "barvysta-tv"
-database_id = "00000000-0000-0000-0000-000000000000" # local only; the real id comes when the Pages project is created
+database_id = "c287f92c-f710-43a7-9219-a57c0b3dca2d" # production D1, created 2026-12-07 (an id, not a secret)
 migrations_dir = "migrations"

@@ -42,6 +42,26 @@ npx wrangler pages secret put TV_ADMIN_SECRET
 
 With the secret, the TVs also read `GET /v1/tv/menu` from the mobile API. That menu has the seasonal categories that are out of their dates, so a page can show a fixed season. Until that route exists, the TVs use the public menu.
 
+## Production
+
+The site is the Cloudflare Pages project `barvysta-tv` (https://barvysta-tv.pages.dev, custom domain `tv.barvysta.com.ua`) with the D1 database `barvysta-tv`. The domain needs a CNAME record `tv` → `barvysta-tv.pages.dev` at the DNS of `barvysta.com.ua` (Netlify).
+
+To deploy, run these commands from this folder. Apply new migrations first:
+
+```powershell
+npx wrangler d1 migrations apply DB --remote
+```
+
+```powershell
+npm run build
+```
+
+```powershell
+npx wrangler pages deploy dist --project-name barvysta-tv --branch main
+```
+
+A change to a Pages secret (`TV_ADMIN_SECRET`) applies only to the deployments made after it, so deploy again after you set it.
+
 ## Layout
 
 - `src/board/`: the menu logic that the display, the admin preview and the tests share. `resolve.ts` turns a page and the menu into what the TV draws.
