@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Barvysta TV</string>
+    <string name="overlay_hint">Barvysta TV: дозвольте «Показ поверх інших програм», щоб меню запускалося саме після ввімкнення.</string>
+</resources>
