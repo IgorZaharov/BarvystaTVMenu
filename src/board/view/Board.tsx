@@ -62,7 +62,7 @@ function SectionView({ s, active, changed }: { s: ResolvedSection; active: boole
             <SizeTable
               title={
                 <div style={{ display: 'flex', alignItems: 'flex-end', gap: 18, minWidth: 0 }}>
-                  <h1 className="bv-h1" style={{ fontSize: 104 }}>
+                  <h1 className="bv-h1 bv-h1-season">
                     {s.title}
                   </h1>
                   <span className="bv-season-chip">сезонне</span>
@@ -74,7 +74,7 @@ function SectionView({ s, active, changed }: { s: ResolvedSection; active: boole
               changed={changed}
             />
           ) : (
-            <h1 className="bv-h1" style={{ fontSize: 104 }} data-rise>
+            <h1 className="bv-h1 bv-h1-season" data-rise>
               {s.title}
             </h1>
           )}
@@ -145,9 +145,10 @@ function SizeTable({ title, heads, rows, colW, changed }: { title: ReactNode; he
   return (
     <div className="bv-sizes">
       <div className="bv-sizes-head" style={cols} data-rise>
-        {title}
-        {heads.map((h) => (
-          <div className="bv-size" key={h}>
+        <div className="bv-sizes-title">{title}</div>
+        {heads.map((h, i) => (
+          // Explicit columns: in a narrow table the title takes a row of its own, and the sizes stay above their prices.
+          <div className="bv-size" key={h} style={{ gridColumn: i + 2 }}>
             <b>{h}</b>
             <span>{SIZE_NAME[h]}</span>
           </div>

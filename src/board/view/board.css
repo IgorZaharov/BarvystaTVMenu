@@ -55,6 +55,10 @@
 .bv-sizes {
   display: flex;
   flex-direction: column;
+  container-type: inline-size;
+}
+.bv-sizes-title {
+  min-width: 0;
 }
 .bv-sizes-head,
 .bv-sizes-row {
@@ -72,6 +76,9 @@
   font-size: 112px;
   line-height: 0.86;
   letter-spacing: -0.01em;
+}
+.bv-h1-season {
+  font-size: 104px;
 }
 .bv-size {
   text-align: center;
@@ -117,6 +124,33 @@
   font-weight: 700;
   margin-bottom: 4px;
   white-space: nowrap;
+}
+/* A narrow column (the mockup column is 687 px): beside 3 price columns, the title, the «сезонне» chip and the
+   names have no room. The title goes on a row of its own above S/M/L, and a name wraps to 2 lines inside the
+   same 66 px row. The board does not scroll, so the extra title row is kept low: a smaller title, and the size
+   letters without the size words, as in the approved season card. */
+@container (max-width: 640px) {
+  .bv-sizes-title {
+    grid-column: 1 / -1;
+    margin-bottom: 6px;
+  }
+  .bv-sizes-title .bv-h1 {
+    font-size: 92px;
+  }
+  .bv-size b {
+    font-size: 30px;
+  }
+  .bv-size span {
+    display: none;
+  }
+  .bv-sizes-row .bv-name {
+    font-size: 28px;
+    line-height: 1.1;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
 }
 
 /* lists */
