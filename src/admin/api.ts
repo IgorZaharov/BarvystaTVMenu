@@ -25,6 +25,8 @@ export interface AdminScreen {
   name: string;
   pageIds: number[];
   pageSeconds: number;
+  /** Seconds for each page, in the order of pageIds. */
+  pageTimes: number[];
   device: string | null;
   pairedAt: number | null;
   lastSeen: number | null;

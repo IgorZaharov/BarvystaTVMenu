@@ -39,12 +39,18 @@ export async function startPairing(db: D1Database, deviceId: string, at = now())
   throw new Error('no free pairing code');
 }
 
+/** The rows of a TV's page list, in order. `times[i]`: the own time of page i in seconds, or null for the TV's default. */
+export const screenPageInserts = (db: D1Database, screenId: number, pageIds: number[], times?: (number | null)[]) =>
+  pageIds.map((pageId, i) =>
+    db.prepare('INSERT INTO screen_pages (screen_id, page_id, position, seconds) VALUES (?, ?, ?, ?)').bind(screenId, pageId, i, times?.[i] ?? null),
+  );
+
 export type PairResult = { ok: true; screenId: number } | { ok: false; error: 'CODE_UNKNOWN' | 'CODE_EXPIRED' | 'PAGE_UNKNOWN' };
 
 /** Admin entered a code: create the TV with its pages, and leave a one-time token for the TV to pick up. */
 export async function pairScreen(
   db: D1Database,
-  input: { code: string; name: string; pageIds: number[]; pageSeconds: number },
+  input: { code: string; name: string; pageIds: number[]; pageSeconds: number; pageTimes?: (number | null)[] },
   at = now(),
 ): Promise<PairResult> {
   const code = input.code.trim().toUpperCase();
@@ -63,7 +69,7 @@ export async function pairScreen(
     .first<{ id: number }>();
   const id = screen!.id;
   await db.batch([
-    ...input.pageIds.map((pageId, i) => db.prepare('INSERT INTO screen_pages (screen_id, page_id, position) VALUES (?, ?, ?)').bind(id, pageId, i)),
+    ...screenPageInserts(db, id, input.pageIds, input.pageTimes),
     db.prepare('UPDATE pairings SET screen_id = ?, token = ? WHERE code = ?').bind(id, token, code),
   ]);
   return { ok: true, screenId: id };
@@ -145,10 +151,10 @@ export async function readSettings(db: D1Database): Promise<BoardSettings> {
 export async function buildBundle(env: Env, screen: ScreenRow): Promise<Bundle> {
   const rows = (
     await env.DB.prepare(
-      'SELECT p.id, p.version, p.published_json FROM screen_pages sp JOIN pages p ON p.id = sp.page_id WHERE sp.screen_id = ? AND p.published_json IS NOT NULL ORDER BY sp.position',
+      'SELECT p.id, p.version, p.published_json, sp.seconds FROM screen_pages sp JOIN pages p ON p.id = sp.page_id WHERE sp.screen_id = ? AND p.published_json IS NOT NULL ORDER BY sp.position',
     )
       .bind(screen.id)
-      .all<{ id: number; version: number; published_json: string }>()
+      .all<{ id: number; version: number; published_json: string; seconds: number | null }>()
   ).results;
   const [settings, menu, media] = await Promise.all([
     readSettings(env.DB),
@@ -158,7 +164,7 @@ export async function buildBundle(env: Env, screen: ScreenRow): Promise<Bundle> 
   ]);
   return {
     screen: { id: screen.id, name: screen.name, pageSeconds: screen.page_seconds },
-    pages: rows.map((r) => ({ id: r.id, version: r.version, page: Page.parse(JSON.parse(r.published_json)) })),
+    pages: rows.map((r) => ({ id: r.id, version: r.version, seconds: r.seconds, page: Page.parse(JSON.parse(r.published_json)) })),
     settings,
     menu,
     media,

@@ -8,6 +8,14 @@ import type { BoardSettings, PageInput } from './types';
 
 export const SEED_SETTINGS: BoardSettings = { shownCategories: [1, 9, 11, 6, 7, 17, 16], hiddenItems: [] };
 
+/** Ready pages that the owner can start a new page from: mockup pages 1 and 2. */
+export const PAGE_TEMPLATES = {
+  coffee: 0,
+  season: 1,
+} as const;
+export type PageTemplate = keyof typeof PAGE_TEMPLATES;
+export const templatePage = (t: PageTemplate): PageInput => structuredClone(SEED_PAGES[PAGE_TEMPLATES[t]]!);
+
 export const SEED_PAGES: PageInput[] = [
   {
     name: 'Кава',

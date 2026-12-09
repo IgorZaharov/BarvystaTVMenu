@@ -206,7 +206,7 @@ function Shell({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
           Вийти
         </button>
       </header>
-      {tab === 'tvs' ? <Screens me={me} data={data} /> : <Editor data={data} />}
+      {tab === 'tvs' ? <Screens me={me} data={data} /> : <Editor me={me} data={data} />}
     </div>
   );
 }

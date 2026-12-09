@@ -33,7 +33,10 @@ export function Screens({ me, data }: { me: Me; data: AdminData }) {
 
   const addUnused = async () => {
     const s = screens[0]!;
-    await api(`/api/admin/screens/${s.id}`, { method: 'PUT', body: { name: s.name, pageIds: [...s.pageIds, ...unused.map((p) => p.id)], pageSeconds: s.pageSeconds } });
+    await api(`/api/admin/screens/${s.id}`, {
+      method: 'PUT',
+      body: { name: s.name, pageIds: [...s.pageIds, ...unused.map((p) => p.id)], pageSeconds: s.pageSeconds, pageTimes: [...s.pageTimes, ...unused.map(() => null)] },
+    });
     await data.reloadScreens();
   };
   const reload = async (s: AdminScreen) => {
@@ -75,8 +78,8 @@ export function Screens({ me, data }: { me: Me; data: AdminData }) {
           const fresh = s.lastSeen === null;
           const status = fresh ? 'Чекаємо приставку' : online ? 'Онлайн' : 'Офлайн';
           const multi = s.pageIds.length > 1;
-          // The preview turns pages like the TV does.
-          const k = multi ? Math.floor(tick / s.pageSeconds) % s.pageIds.length : 0;
+          // The preview turns pages like the TV does, each for its own time.
+          const k = multi ? pageAt(tick, s.pageTimes) : 0;
           const shown = pages.find((p) => p.id === s.pageIds[k]);
           return (
             <article className="tv" key={s.id}>
@@ -96,8 +99,8 @@ export function Screens({ me, data }: { me: Me; data: AdminData }) {
                 <dl className="tv-facts">
                   <dt>Сторінки</dt>
                   <dd className="bold">{s.pageIds.map(pageName).join(' → ') || 'немає'}</dd>
-                  <dt>Зміна</dt>
-                  <dd>{multi ? `кожні ${s.pageSeconds} с` : 'одна сторінка, без зміни'}</dd>
+                  <dt>Час</dt>
+                  <dd>{multi ? s.pageTimes.map(duration).join(' → ') : 'одна сторінка, без зміни'}</dd>
                   <dt>Пристрій</dt>
                   <dd>{[s.device ? `…${s.device}` : null, s.appVersion ? `застосунок ${s.appVersion}` : 'браузер', s.resolution].filter(Boolean).join(' · ')}</dd>
                   <dt>Звʼязок</dt>
@@ -126,7 +129,7 @@ export function Screens({ me, data }: { me: Me; data: AdminData }) {
                 ) : (
                   <div className="tv-actions">
                     <button type="button" className="btn-sm strong" onClick={() => setDialog({ kind: 'pages', screen: s })}>
-                      Сторінки
+                      Сторінки й час
                     </button>
                     <button type="button" className="btn-sm" onClick={() => reload(s)} disabled={sent === s.id}>
                       {sent === s.id ? 'Надіслано' : 'Перезавантажити'}
@@ -176,7 +179,10 @@ function ScreenDialog({ dialog, data, unused, nextName, onClose }: { dialog: Non
   const [code, setCode] = useState('');
   const [name, setName] = useState(editing?.name ?? nextName);
   const [sel, setSel] = useState<number[]>(editing?.pageIds ?? (unused.length ? unused : firstPage ? [firstPage] : []));
-  const [sec, setSec] = useState(editing?.pageSeconds ?? 30);
+  const sec = editing?.pageSeconds ?? 30;
+  // Seconds per page id. A page added in the dialog starts with the TV's default time.
+  const [times, setTimes] = useState<Record<number, number>>(() => Object.fromEntries((editing?.pageIds ?? []).map((id, i) => [id, editing!.pageTimes[i] ?? sec])));
+  const timeOf = (id: number) => times[id] ?? sec;
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -195,8 +201,9 @@ function ScreenDialog({ dialog, data, unused, nextName, onClose }: { dialog: Non
     if (dialog.kind !== 'replace' && !name.trim()) return setErr('Введіть назву телевізора.');
     setBusy(true);
     try {
-      if (dialog.kind === 'add') await api('/api/admin/screens', { body: { code, name, pageIds: sel, pageSeconds: sec } });
-      else if (dialog.kind === 'pages') await api(`/api/admin/screens/${dialog.screen.id}`, { method: 'PUT', body: { name, pageIds: sel, pageSeconds: sec } });
+      const pageTimes = sel.map(timeOf);
+      if (dialog.kind === 'add') await api('/api/admin/screens', { body: { code, name, pageIds: sel, pageSeconds: sec, pageTimes } });
+      else if (dialog.kind === 'pages') await api(`/api/admin/screens/${dialog.screen.id}`, { method: 'PUT', body: { name, pageIds: sel, pageSeconds: sec, pageTimes } });
       else await api(`/api/admin/screens/${dialog.screen.id}/replace`, { body: { code } });
       await data.reloadScreens();
       onClose();
@@ -212,7 +219,7 @@ function ScreenDialog({ dialog, data, unused, nextName, onClose }: { dialog: Non
       ? 'Код показує телевізор, якого ще немає в списку. Код діє 15 хвилин.'
       : dialog.kind === 'replace'
         ? 'Нова приставка отримає ту саму назву й сторінки. Стара приставка покаже код підключення.'
-        : 'Сторінки йдуть по черзі в порядку номерів. Зміни зʼявляться на телевізорі за 15 с.';
+        : 'Сторінки йдуть по черзі в порядку номерів, кожна стільки часу, скільки вказано. Зміни зʼявляться на телевізорі за 15 с.';
 
   return (
     <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -242,7 +249,7 @@ function ScreenDialog({ dialog, data, unused, nextName, onClose }: { dialog: Non
               <input id="f-name" className="input" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} />
             </div>
             <fieldset className="field">
-              <legend>Сторінки, по черзі</legend>
+              <legend>Сторінки, по черзі{sel.length > 1 ? ', і час кожної' : ''}</legend>
               {(data.pages ?? []).map((p) => {
                 const i = sel.indexOf(p.id);
                 return (
@@ -259,21 +266,25 @@ function ScreenDialog({ dialog, data, unused, nextName, onClose }: { dialog: Non
                       {p.name}
                       {!p.published ? <span className="muted"> (не опублікована)</span> : null}
                     </span>
+                    {i >= 0 && sel.length > 1 ? (
+                      <select
+                        className="time-select"
+                        aria-label={`Час сторінки «${p.name}»`}
+                        value={timeOf(p.id)}
+                        onChange={(e) => setTimes({ ...times, [p.id]: Number(e.target.value) })}
+                      >
+                        {TIMES.map((t) => (
+                          <option key={t} value={t}>
+                            {duration(t)}
+                          </option>
+                        ))}
+                      </select>
+                    ) : null}
                     {i >= 0 ? <span className="badge-num">{i + 1}</span> : null}
                   </label>
                 );
               })}
             </fieldset>
-            {sel.length > 1 ? (
-              <div className="field">
-                <label htmlFor="f-sec">Зміна сторінок кожні {sec} с</label>
-                <input id="f-sec" type="range" min={10} max={120} step={5} value={sec} onChange={(e) => setSec(Number(e.target.value))} />
-                <div className="row between muted small">
-                  <span>10 с</span>
-                  <span>2 хв</span>
-                </div>
-              </div>
-            ) : null}
           </>
         ) : null}
         <div className={err ? 'error-text' : 'muted'} role={err ? 'alert' : undefined}>
@@ -290,4 +301,25 @@ function ScreenDialog({ dialog, data, unused, nextName, onClose }: { dialog: Non
       </div>
     </div>
   );
+}
+
+/** The times an admin can pick for a page. */
+const TIMES = [10, 15, 20, 30, 45, 60, 90, 120, 180, 300, 600];
+
+/** 45 → "45 с", 90 → "1,5 хв", 120 → "2 хв". */
+function duration(s: number): string {
+  if (s < 60) return `${s} с`;
+  return `${String(s / 60).replace('.', ',')} хв`;
+}
+
+/** Which page shows `t` seconds after the start, when page i stays `times[i]` seconds. */
+function pageAt(t: number, times: number[]): number {
+  const total = times.reduce((a, b) => a + b, 0);
+  if (!total) return 0;
+  let left = t % total;
+  for (const [i, s] of times.entries()) {
+    if (left < s) return i;
+    left -= s;
+  }
+  return 0;
 }

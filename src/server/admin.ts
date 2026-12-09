@@ -10,7 +10,8 @@ import { z } from 'zod';
 import { BoardSettings, Page, type PageInput } from '../board/types';
 import { requireAdmin, requireOwner, sameOrigin } from './auth';
 import type { AppEnv } from './env';
-import { pairScreen, readSettings, replaceDevice } from './screens';
+import { PAGE_TEMPLATES, type PageTemplate, templatePage } from '../board/seed';
+import { pairScreen, readSettings, replaceDevice, screenPageInserts } from './screens';
 
 export const adminRoutes = new Hono<AppEnv>();
 adminRoutes.use('*', sameOrigin, requireAdmin);
@@ -18,6 +19,8 @@ adminRoutes.use('*', sameOrigin, requireAdmin);
 const IdParam = z.coerce.number().int().positive();
 const PageIds = z.array(z.number().int()).min(1).max(10);
 const PageSeconds = z.number().int().min(10).max(120);
+/** The own time of each page in `pageIds`, in the same order; null: the TV's default `pageSeconds`. */
+const PageTimes = z.array(z.number().int().min(10).max(600).nullable()).max(10).optional();
 const Name = z.string().trim().min(1).max(40);
 
 const body = async <T>(c: { req: { json: () => Promise<unknown> } }, schema: z.ZodType<T>) => schema.safeParse(await c.req.json().catch(() => null));
@@ -51,7 +54,7 @@ adminRoutes.get('/screens', async (c) => {
     db
       .prepare('SELECT s.*, b.created_at AS shown_since FROM screens s LEFT JOIN bundles b ON b.hash = s.last_version ORDER BY s.id')
       .all<ScreenListRow>(),
-    db.prepare('SELECT screen_id, page_id FROM screen_pages ORDER BY screen_id, position').all<{ screen_id: number; page_id: number }>(),
+    db.prepare('SELECT screen_id, page_id, seconds FROM screen_pages ORDER BY screen_id, position').all<{ screen_id: number; page_id: number; seconds: number | null }>(),
   ]);
   return c.json({
     now: Date.now(),
@@ -60,6 +63,8 @@ adminRoutes.get('/screens', async (c) => {
       name: s.name,
       pageIds: links.results.filter((l) => l.screen_id === s.id).map((l) => l.page_id),
       pageSeconds: s.page_seconds,
+      /** The time of each page, in the order of pageIds: its own, or the TV's default. */
+      pageTimes: links.results.filter((l) => l.screen_id === s.id).map((l) => l.seconds ?? s.page_seconds),
       device: s.device_id ? s.device_id.slice(-4).toUpperCase() : null,
       pairedAt: s.paired_at,
       lastSeen: s.last_seen,
@@ -76,23 +81,23 @@ adminRoutes.get('/screens', async (c) => {
 });
 
 adminRoutes.post('/screens', async (c) => {
-  const b = await body(c, z.object({ code: z.string().trim().length(6), name: Name, pageIds: PageIds, pageSeconds: PageSeconds }));
-  if (!b.success) return c.json({ error: 'VALIDATION' }, 400);
+  const b = await body(c, z.object({ code: z.string().trim().length(6), name: Name, pageIds: PageIds, pageSeconds: PageSeconds, pageTimes: PageTimes }));
+  if (!b.success || (b.data.pageTimes && b.data.pageTimes.length !== b.data.pageIds.length)) return c.json({ error: 'VALIDATION' }, 400);
   const r = await pairScreen(c.env.DB, b.data);
   return r.ok ? c.json(r) : c.json(r, 400);
 });
 
 adminRoutes.put('/screens/:id', async (c) => {
   const id = IdParam.parse(c.req.param('id'));
-  const b = await body(c, z.object({ name: Name, pageIds: PageIds, pageSeconds: PageSeconds }));
-  if (!b.success) return c.json({ error: 'VALIDATION' }, 400);
+  const b = await body(c, z.object({ name: Name, pageIds: PageIds, pageSeconds: PageSeconds, pageTimes: PageTimes }));
+  if (!b.success || (b.data.pageTimes && b.data.pageTimes.length !== b.data.pageIds.length)) return c.json({ error: 'VALIDATION' }, 400);
   const db = c.env.DB;
   if (!(await pagesExist(db, b.data.pageIds))) return c.json({ error: 'PAGE_UNKNOWN' }, 400);
   const r = await db.prepare('UPDATE screens SET name = ?, page_seconds = ? WHERE id = ?').bind(b.data.name, b.data.pageSeconds, id).run();
   if (r.meta.changes !== 1) return c.json({ error: 'NOT_FOUND' }, 404);
   await db.batch([
     db.prepare('DELETE FROM screen_pages WHERE screen_id = ?').bind(id),
-    ...b.data.pageIds.map((pageId, i) => db.prepare('INSERT INTO screen_pages (screen_id, page_id, position) VALUES (?, ?, ?)').bind(id, pageId, i)),
+    ...screenPageInserts(db, id, b.data.pageIds, b.data.pageTimes),
   ]);
   return c.json({ ok: true });
 });
@@ -159,10 +164,13 @@ adminRoutes.get('/pages', async (c) => {
   );
 });
 
+/** A new page: empty, or (owner only) a copy of a ready template, mockup page 1 or 2, with the given name. */
 adminRoutes.post('/pages', async (c) => {
-  const b = await body(c, z.object({ name: Name }));
+  const b = await body(c, z.object({ name: Name, template: z.enum(Object.keys(PAGE_TEMPLATES) as [PageTemplate, ...PageTemplate[]]).optional() }));
   if (!b.success) return c.json({ error: 'VALIDATION' }, 400);
-  const json = JSON.stringify(Page.parse(emptyPage(b.data.name)));
+  const { name, template } = b.data;
+  if (template && c.get('admin').role !== 'owner') return c.json({ error: 'OWNER_ONLY' }, 403);
+  const json = JSON.stringify(Page.parse(template ? { ...templatePage(template), name } : emptyPage(name)));
   const r = await c.env.DB.prepare('INSERT INTO pages (name, draft_json, updated_at) VALUES (?, ?, ?) RETURNING id').bind(b.data.name, json, Date.now()).first<{ id: number }>();
   return c.json({ id: r!.id });
 });
@@ -176,13 +184,21 @@ adminRoutes.put('/pages/:id', async (c) => {
   return r.meta.changes === 1 ? c.json({ ok: true }) : c.json({ error: 'NOT_FOUND' }, 404);
 });
 
-/** A page that a TV shows cannot be deleted; take it off the TVs first. */
+/**
+ * Deletes a page and its history. If TVs show it, it leaves their page lists, and the others move up. A TV whose only
+ * page it was shows "no pages" until an admin picks pages for it. The answer names those TVs.
+ */
 adminRoutes.delete('/pages/:id', async (c) => {
   const id = IdParam.parse(c.req.param('id'));
-  const used = await c.env.DB.prepare('SELECT s.name FROM screen_pages sp JOIN screens s ON s.id = sp.screen_id WHERE sp.page_id = ?').bind(id).all<{ name: string }>();
-  if (used.results.length) return c.json({ error: 'PAGE_IN_USE', screens: used.results.map((r) => r.name) }, 409);
-  const r = await c.env.DB.prepare('DELETE FROM pages WHERE id = ?').bind(id).run();
-  return r.meta.changes > 0 ? c.json({ ok: true }) : c.json({ error: 'NOT_FOUND' }, 404);
+  const db = c.env.DB;
+  const on = (await db.prepare('SELECT s.id, s.name FROM screen_pages sp JOIN screens s ON s.id = sp.screen_id WHERE sp.page_id = ?').bind(id).all<{ id: number; name: string }>()).results;
+  const r = await db.batch([
+    db.prepare('DELETE FROM screen_pages WHERE page_id = ?').bind(id),
+    db.prepare('DELETE FROM page_history WHERE page_id = ?').bind(id),
+    db.prepare('DELETE FROM pages WHERE id = ?').bind(id),
+  ]);
+  if (!r[2]!.meta.changes) return c.json({ error: 'NOT_FOUND' }, 404);
+  return c.json({ ok: true, screens: on.map((s) => s.name) });
 });
 
 /** Publishes every page whose draft differs from its published version (or only the pages given). */

@@ -97,14 +97,14 @@ function Player({ onUnpaired }: { onUnpaired: () => void }) {
     };
   }, [onUnpaired]);
 
-  // Pages in turn. The timer starts again with each new version.
+  // Pages in turn, each for its own time (or the TV's default). The timer starts again with each new version.
   const count = shown?.pages.length ?? 0;
-  const seconds = shown?.bundle.screen.pageSeconds ?? 30;
+  const seconds = (shown?.bundle.pages[index % Math.max(count, 1)]?.seconds ?? shown?.bundle.screen.pageSeconds) || 30;
   useEffect(() => {
     if (count < 2) return;
-    const t = setInterval(() => setIndex((i) => (i + 1) % count), seconds * 1000);
-    return () => clearInterval(t);
-  }, [count, seconds, shown?.hash]);
+    const t = setTimeout(() => setIndex((i) => (i + 1) % count), seconds * 1000);
+    return () => clearTimeout(t);
+  }, [count, seconds, index, shown?.hash]);
 
   if (!shown) return loaded ? <Message title="Завантажуємо меню" text="Телевізор підключено. Меню зʼявиться, щойно буде мережа." /> : null;
   if (!count) return <Message title={shown.bundle.screen.name} text="Для цього телевізора ще не вибрано сторінки. Виберіть їх в адмінці: «Телевізори», кнопка «Сторінки»." />;

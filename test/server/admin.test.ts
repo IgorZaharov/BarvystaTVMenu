@@ -124,6 +124,32 @@ describe('sign-in', () => {
 });
 
 describe('pages', () => {
+  it('makes a page from a template: owner only, a full copy of mockup page 1 or 2', async () => {
+    type P = { id: number; name: string; draft: { name: string; columns: { sections: { id: string; type: string }[] }[] } };
+    const owner = await signIn('owner');
+    const all = async () => (await (await req('/api/admin/pages', { cookie: owner })).json()) as P[];
+    for (const [template, name, first] of [
+      ['coffee', 'Кава', ['sizes', 'list', 'note']],
+      ['season', 'Сезонне, чай, їжа', ['season', 'note']],
+    ] as const) {
+      const r = await req('/api/admin/pages', { body: { name, template }, cookie: owner });
+      expect(r.status).toBe(200);
+      const { id } = (await r.json()) as { id: number };
+      const p = (await all()).find((x) => x.id === id)!;
+      expect(p.name).toBe(name);
+      expect(p.draft.columns).toHaveLength(3);
+      expect(p.draft.columns[0]!.sections.map((s) => s.type)).toEqual(first);
+    }
+    // The template does not set the name: the admin's name wins.
+    const { id } = (await (await req('/api/admin/pages', { body: { name: 'Кава 2', template: 'coffee' }, cookie: owner })).json()) as { id: number };
+    expect((await all()).find((x) => x.id === id)!.draft.name).toBe('Кава 2');
+
+    const admin = await signIn('admin');
+    expect((await req('/api/admin/pages', { body: { name: 'x', template: 'coffee' }, cookie: admin })).status).toBe(403);
+    expect((await req('/api/admin/pages', { body: { name: 'x', template: 'nope' }, cookie: owner })).status).toBe(400);
+    expect((await req('/api/admin/pages', { body: { name: 'x' }, cookie: admin })).status).toBe(200);
+  });
+
   it('edits a draft and publishes it with history and rollback', async () => {
     const cookie = await signIn();
     const { id } = (await (await req('/api/admin/pages', { body: { name: 'Нова' }, cookie })).json()) as { id: number };
@@ -154,14 +180,22 @@ describe('pages', () => {
     expect(await one()).toMatchObject({ name: 'Банер', dirty: true, version: 2 });
   });
 
-  it('does not delete a page that a TV shows', async () => {
+  it('deletes a page that TVs show: it leaves their lists, and the answer names them', async () => {
     const cookie = await signIn();
     const ids = await seed();
     const { code } = await startPairing(env.DB, 'device-del-0001');
-    await req('/api/admin/screens', { body: { code, name: 'TV 9', pageIds: [ids[0]], pageSeconds: 30 }, cookie });
+    const { screenId } = (await (await req('/api/admin/screens', { body: { code, name: 'TV 9', pageIds: [ids[0], ids[1]], pageSeconds: 30 }, cookie })).json()) as { screenId: number };
+    await req('/api/admin/publish', { cookie, body: {} });
     const r = await req(`/api/admin/pages/${ids[0]}`, { method: 'DELETE', cookie });
-    expect(r.status).toBe(409);
-    expect(await r.json()).toMatchObject({ error: 'PAGE_IN_USE', screens: expect.arrayContaining(['TV 9']) });
+    expect(r.status).toBe(200);
+    expect(await r.json()).toEqual({ ok: true, screens: ['TV 9'] });
+    type S = { id: number; pageIds: number[] };
+    const list = (await (await req('/api/admin/screens', { cookie })).json()) as { screens: S[] };
+    expect(list.screens.find((s) => s.id === screenId)!.pageIds).toEqual([ids[1]]);
+    expect(((await (await req('/api/admin/pages', { cookie })).json()) as { id: number }[]).map((p) => p.id)).not.toContain(ids[0]);
+    expect((await req(`/api/admin/pages/${ids[0]}`, { method: 'DELETE', cookie })).status).toBe(404);
+    // A page no TV shows: the list of TVs is empty.
+    expect(await (await req(`/api/admin/pages/${ids[2]}`, { method: 'DELETE', cookie })).json()).toEqual({ ok: true, screens: [] });
   });
 });
 
@@ -203,6 +237,41 @@ describe('TVs', () => {
     expect((await req(`/api/admin/screens/${id}`, { method: 'DELETE', cookie: admin })).status).toBe(403);
     expect((await req(`/api/admin/screens/${id}`, { method: 'DELETE', cookie: owner })).status).toBe(200);
     expect((await tvPoll(tokenB)).status).toBe(401);
+  });
+
+  it('keeps a time for each page of a TV and puts it into the bundle', async () => {
+    const cookie = await signIn();
+    const ids = await seed();
+    await req('/api/admin/publish', { cookie, body: {} });
+    const a = await startPairing(env.DB, 'device-times-001');
+    const body = { code: a.code, name: 'TV T', pageIds: [ids[0], ids[1], ids[2]], pageSeconds: 30, pageTimes: [60, null, 300] };
+    const { screenId } = (await (await req('/api/admin/screens', { body, cookie })).json()) as { screenId: number };
+    type S = { id: number; pageIds: number[]; pageTimes: number[] };
+    const one = async () => ((await (await req('/api/admin/screens', { cookie })).json()) as { screens: S[] }).screens.find((s) => s.id === screenId)!;
+    // null: the TV's default.
+    expect((await one()).pageTimes).toEqual([60, 30, 300]);
+
+    const token = (await pairPoll(a.code, 'device-times-001')).token;
+    const { bundle } = (await (await tvPoll(token)).json()) as { bundle: string };
+    const b = (await (await app.request(`/bundle/${bundle}.json`, {}, env)).json()) as { screen: { pageSeconds: number }; pages: { id: number; seconds: number | null }[] };
+    expect(b.screen.pageSeconds).toBe(30);
+    expect(b.pages.map((p) => [p.id, p.seconds])).toEqual([
+      [ids[0], 60],
+      [ids[1], null],
+      [ids[2], 300],
+    ]);
+
+    // Changed in the dialog: new order and times.
+    const put = (pageIds: (number | undefined)[], pageTimes?: (number | null)[]) => req(`/api/admin/screens/${screenId}`, { method: 'PUT', body: { name: 'TV T', pageIds, pageSeconds: 30, pageTimes }, cookie });
+    expect((await put([ids[2], ids[0]], [15, 45])).status).toBe(200);
+    expect(await one()).toMatchObject({ pageIds: [ids[2], ids[0]], pageTimes: [15, 45] });
+    // Without times (an older admin page): every page takes the default.
+    expect((await put([ids[1]])).status).toBe(200);
+    expect((await one()).pageTimes).toEqual([30]);
+    // A time for each page, from 10 s to 10 min.
+    expect((await put([ids[0], ids[1]], [60])).status).toBe(400);
+    expect((await put([ids[0]], [5])).status).toBe(400);
+    expect((await put([ids[0]], [601])).status).toBe(400);
   });
 
   it('saves the category switches for all TVs', async () => {

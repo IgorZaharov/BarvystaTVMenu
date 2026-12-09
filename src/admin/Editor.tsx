@@ -11,7 +11,9 @@ import { videoId, type MediaList, type Menu, type MenuItem } from '../board/menu
 import { seasonCategory } from '../board/resolve';
 import { SEASON_TITLE, seasonOf, type Season } from '../board/season';
 import type { AddonKind, BoardSettings, Page, Section, SeasonChoice } from '../board/types';
-import { api, ApiError, hhmm, type AdminData, type AdminPage } from './api';
+import { PAGE_TEMPLATES, SEED_PAGES, type PageTemplate } from '../board/seed';
+import { api, ApiError, hhmm, type AdminData, type AdminPage, type Me } from './api';
+import { Dialog } from './Dialog';
 import { Preview } from './Preview';
 
 const MAX_CARDS = 8;
@@ -46,13 +48,14 @@ const entryPrice = (e: Entry) =>
       ? boardPrice(e.price)
       : '';
 
-export function Editor({ data }: { data: AdminData }) {
+export function Editor({ me, data }: { me: Me; data: AdminData }) {
   const { menu, media, settings, pages } = data;
   const [pageId, setPageId] = useState<number | null>(null);
   const [drafts, setDrafts] = useState<Record<number, Page>>({});
   const [sel, setSel] = useState<Selection>(null);
   const [save, setSave] = useState<'saved' | 'saving' | 'error'>('saved');
   const [msg, setMsg] = useState('');
+  const [adding, setAdding] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const pending = useRef<{ id: number; page: Page } | null>(null);
 
@@ -93,13 +96,12 @@ export function Editor({ data }: { data: AdminData }) {
     setSel(null);
     setMsg('');
   };
-  const addPage = async () => {
+  const addPage = async (name: string, template?: PageTemplate) => {
     await flush();
-    const n = (pages?.length ?? 0) + 1;
-    const r = await api<{ id: number }>('/api/admin/pages', { body: { name: `Сторінка ${n}` } });
+    const r = await api<{ id: number }>('/api/admin/pages', { body: template ? { name, template } : { name } });
     await data.reloadPages();
     setPageId(r.id);
-    setSel({ kind: 'column', index: 0 });
+    setSel(template ? null : { kind: 'column', index: 0 });
   };
 
   // ---- cards ----
@@ -169,7 +171,10 @@ export function Editor({ data }: { data: AdminData }) {
 
   if (!pages || !menu || !settings) return <main className="editor-loading muted">Завантажуємо сторінки й меню…</main>;
 
-  const shownOn = (data.screens?.screens ?? []).filter((s) => current && s.pageIds.includes(current.id)).map((s) => s.name);
+  const showing = (data.screens?.screens ?? []).filter((s) => current && s.pageIds.includes(current.id));
+  const shownOn = showing.map((s) => s.name);
+  // TVs that show only this page: after a delete they have no page.
+  const onlyOn = showing.filter((s) => s.pageIds.length === 1).map((s) => s.name);
   const selected = sel?.kind === 'section' ? page?.columns.flatMap((c) => c.sections).find((s) => s.id === sel.id) : undefined;
 
   return (
@@ -184,7 +189,7 @@ export function Editor({ data }: { data: AdminData }) {
               {p.dirty ? <span className="tab-dot" title="Є неопубліковані зміни" /> : null}
             </button>
           ))}
-          <button type="button" className="tab-add" onClick={addPage}>
+          <button type="button" className="tab-add" onClick={() => setAdding(true)}>
             + Сторінка
           </button>
           <span className="chip-pink push">{save === 'saving' ? 'Зберігаємо…' : save === 'error' ? 'Не збережено. Перевірте мережу' : current?.dirty ? 'Чернетка: не опубліковано' : 'Опубліковано'}</span>
@@ -283,6 +288,8 @@ export function Editor({ data }: { data: AdminData }) {
         )}
       </main>
 
+      {adding ? <NewPageDialog me={me} pages={pages ?? []} onCreate={addPage} onClose={() => setAdding(false)} /> : null}
+
       <aside className="inspector">
         {current && page ? (
           selected ? (
@@ -308,6 +315,7 @@ export function Editor({ data }: { data: AdminData }) {
               current={current}
               page={page}
               shownOn={shownOn}
+              onlyOn={onlyOn}
               onChange={change}
               onRollback={async (version) => {
                 await flush();
@@ -315,10 +323,20 @@ export function Editor({ data }: { data: AdminData }) {
                 setDrafts(({ [current.id]: _, ...rest }) => rest);
                 await data.reloadPages();
               }}
+              onBeforeDelete={async () => {
+                // A pending save of this page would fail after the delete.
+                if (pending.current?.id === current.id) {
+                  clearTimeout(timer.current);
+                  pending.current = null;
+                }
+                await flush();
+              }}
               onDeleted={async () => {
                 setDrafts(({ [current.id]: _, ...rest }) => rest);
                 setPageId(null);
-                await data.reloadPages();
+                setSel(null);
+                setSave('saved');
+                await Promise.all([data.reloadPages(), data.reloadScreens()]);
               }}
             />
           )
@@ -376,19 +394,44 @@ function Categories({ menu, settings, pages, onChange }: { menu: Menu; settings:
 
 // ---- inspectors --------------------------------------------------------------------------------------------------
 
-function PageInspector({ current, page, shownOn, onChange, onRollback, onDeleted }: { current: AdminPage; page: Page; shownOn: string[]; onChange: (fn: (p: Page) => void) => void; onRollback: (v: number) => void; onDeleted: () => void }) {
+function PageInspector({
+  current,
+  page,
+  shownOn,
+  onlyOn,
+  onChange,
+  onRollback,
+  onBeforeDelete,
+  onDeleted,
+}: {
+  current: AdminPage;
+  page: Page;
+  shownOn: string[];
+  onlyOn: string[];
+  onChange: (fn: (p: Page) => void) => void;
+  onRollback: (v: number) => void;
+  onBeforeDelete: () => Promise<void>;
+  onDeleted: () => void;
+}) {
   const [history, setHistory] = useState<{ version: number; publishedAt: number }[] | null>(null);
   const [err, setErr] = useState('');
   useEffect(() => {
     api<{ version: number; publishedAt: number }[]>(`/api/admin/pages/${current.id}/history`).then(setHistory, () => setHistory([]));
   }, [current.id, current.version]);
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
   const remove = async () => {
-    if (!confirm(`Видалити сторінку «${page.name}»? Її історія теж зникне.`)) return;
+    setBusy(true);
+    setErr('');
     try {
+      await onBeforeDelete();
       await api(`/api/admin/pages/${current.id}`, { method: 'DELETE' });
+      setAsking(false);
       onDeleted();
-    } catch (e) {
-      setErr(e instanceof ApiError && e.code === 'PAGE_IN_USE' ? 'Цю сторінку показують телевізори. Спочатку приберіть її в розділі «Телевізори».' : 'Не вдалося видалити.');
+    } catch {
+      setErr('Не вдалося видалити. Перевірте мережу й спробуйте ще раз.');
+    } finally {
+      setBusy(false);
     }
   };
   return (
@@ -422,11 +465,78 @@ function PageInspector({ current, page, shownOn, onChange, onRollback, onDeleted
         )}
         <span className="muted small">«У чернетку» повертає стару версію в чернетку. Щоб телевізори її показали, натисніть «Опублікувати».</span>
       </div>
-      <button type="button" className="btn-sm danger start" onClick={remove} disabled={shownOn.length > 0} title={shownOn.length ? 'Сторінку показують телевізори' : undefined}>
+      <button type="button" className="btn-sm danger start" onClick={() => setAsking(true)}>
         Видалити сторінку
       </button>
-      {err ? <div className="error-text">{err}</div> : null}
+      {asking ? (
+        <Dialog title={`Видалити сторінку «${page.name}»?`} okLabel="Видалити" danger busy={busy} error={err} onOk={remove} onClose={() => (setAsking(false), setErr(''))}>
+          <p className="m0">Сторінка та її опубліковані версії зникнуть. Повернути їх не можна.</p>
+          {shownOn.length ? (
+            <div className="note-warn">
+              Її показують: <strong>{shownOn.join(', ')}</strong>.
+              {onlyOn.length < shownOn.length ? ' Після видалення телевізори з іншими сторінками покажуть їх.' : ''}
+              {onlyOn.length ? ` ${onlyOn.join(', ')} залишиться без сторінок, поки ви не виберете нові в розділі «Телевізори».` : ''}
+            </div>
+          ) : null}
+        </Dialog>
+      ) : null}
     </>
+  );
+}
+
+const TEMPLATES = Object.keys(PAGE_TEMPLATES) as PageTemplate[];
+
+/** «+ Сторінка»: the name and what the page starts from. The owner can start from a mockup page. */
+function NewPageDialog({ me, pages, onCreate, onClose }: { me: Me; pages: AdminPage[]; onCreate: (name: string, template?: PageTemplate) => Promise<void>; onClose: () => void }) {
+  const owner = me.role === 'owner';
+  const taken = new Set(pages.map((p) => p.name));
+  const free = (base: string) => {
+    let name = base;
+    for (let k = 2; taken.has(name); k++) name = `${base} ${k}`;
+    return name;
+  };
+  const [from, setFrom] = useState<PageTemplate | ''>('');
+  const [name, setName] = useState(() => free('Сторінка'));
+  const [named, setNamed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const pick = (t: PageTemplate | '') => {
+    setFrom(t);
+    // Until the admin types a name, the name follows the choice.
+    if (!named) setName(free(t ? SEED_PAGES[PAGE_TEMPLATES[t]]!.name : 'Сторінка'));
+  };
+  const create = async () => {
+    if (!name.trim()) return setErr('Введіть назву сторінки.');
+    setBusy(true);
+    try {
+      await onCreate(name.trim(), from || undefined);
+      onClose();
+    } catch {
+      setErr('Не вдалося створити сторінку. Перевірте мережу й спробуйте ще раз.');
+      setBusy(false);
+    }
+  };
+  return (
+    <Dialog title="Нова сторінка" okLabel="Створити" busy={busy} error={err} onOk={create} onClose={onClose}>
+      <div className="field">
+        <label htmlFor="f-newname">Назва</label>
+        <input id="f-newname" className="input" maxLength={40} value={name} onChange={(e) => (setName(e.target.value), setNamed(true), setErr(''))} />
+      </div>
+      <fieldset className="field">
+        <legend>Почати з</legend>
+        <label className={'opt' + (from === '' ? ' is-on' : '')}>
+          <input type="radio" name="from" checked={from === ''} onChange={() => pick('')} />
+          <span className="grow">Порожня сторінка: 3 колонки без карток</span>
+        </label>
+        {TEMPLATES.map((t) => (
+          <label key={t} className={'opt' + (from === t ? ' is-on' : '') + (owner ? '' : ' is-off')} title={owner ? undefined : 'Шаблони доступні лише власнику'}>
+            <input type="radio" name="from" checked={from === t} disabled={!owner} onChange={() => pick(t)} />
+            <span className="grow">Шаблон «{SEED_PAGES[PAGE_TEMPLATES[t]]!.name}»: сторінка {PAGE_TEMPLATES[t] + 1} з макета</span>
+          </label>
+        ))}
+      </fieldset>
+      <div className="muted">{owner ? 'Нова сторінка зʼявиться як чернетка. Телевізори її не покажуть, доки ви її не опублікуєте й не додасте до телевізора.' : 'Шаблони доступні лише власнику. Нова сторінка зʼявиться як чернетка.'}</div>
+    </Dialog>
   );
 }
 

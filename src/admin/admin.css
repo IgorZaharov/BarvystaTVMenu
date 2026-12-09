@@ -1001,3 +1001,22 @@ label.cat:hover {
     grid-template-columns: 1fr;
   }
 }
+.m0 {
+  margin: 0;
+}
+.opt.is-off {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.tv-times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.time-select {
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: #fff;
+}
