@@ -16,6 +16,15 @@ class RouterTest {
         assertEquals("https://tv.barvysta.com.ua/s/", r.documentKey)
     }
 
+    /** The app opens /s/ (the server redirects /s to /s/): same page key, same routing. */
+    @Test fun displayUrlWithSlash() {
+        val s = Router("https://tv.barvysta.com.ua/s/")
+        assertEquals("https://tv.barvysta.com.ua/s/", s.documentKey)
+        assertEquals(Route.SHELL_DOCUMENT, s.route("https://tv.barvysta.com.ua/s/", "GET", true))
+        assertEquals(Route.PASS, s.route("https://tv.barvysta.com.ua/sale", "GET", true))
+        assertEquals(Route.SHELL_ASSET, s.route("https://tv.barvysta.com.ua/assets/a.js", "GET", false))
+    }
+
     @Test fun otherPagesAndApiPass() {
         assertEquals(Route.PASS, r.route("https://tv.barvysta.com.ua/admin", "GET", true))
         assertEquals(Route.PASS, r.route("https://tv.barvysta.com.ua/sale", "GET", true))

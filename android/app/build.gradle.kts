@@ -7,13 +7,15 @@ plugins {
 
 // The display page URL. Release builds use the production site.
 // A debug build can point to a local server:
-//   ./gradlew assembleDebug -PdisplayUrl=http://192.168.1.10:8788/s
+//   ./gradlew assembleDebug -PdisplayUrl=http://192.168.1.10:8788/s/
 // or put `displayUrl=...` in android/local.properties.
 val localProps = Properties().apply {
     val f = rootProject.file("local.properties")
     if (f.exists()) f.inputStream().use { load(it) }
 }
-val prodUrl = "https://tv.barvysta.com.ua/s"
+// With the slash: the server redirects /s to /s/, and the WebView follows a redirect without asking the app,
+// so the app would never save the page for a start without Wi-Fi.
+val prodUrl = "https://tv.barvysta.com.ua/s/"
 val debugUrl: String = (findProperty("displayUrl") as String?)
     ?: localProps.getProperty("displayUrl")
     ?: prodUrl

@@ -1,6 +1,6 @@
 # Barvysta TV (Android app)
 
-A thin native shell around the TV display page. The app opens `https://tv.barvysta.com.ua/s` full screen, starts by itself after power-on, restarts after a crash, and keeps the menu, photos and videos on the box for work without Wi-Fi.
+A thin native shell around the TV display page. The app opens `https://tv.barvysta.com.ua/s/` full screen, starts by itself after power-on, restarts after a crash, and keeps the menu, photos and videos on the box for work without Wi-Fi.
 
 - Package: `ua.com.barvysta.tv`
 - minSdk 26, targetSdk 35, Kotlin, one Gradle module (`app`), no libraries.
@@ -8,7 +8,7 @@ A thin native shell around the TV display page. The app opens `https://tv.barvys
 
 ## Requirements
 
-- JDK 17. Android Studio has one in `C:\Program Files\Android\Android Studio\jbr`.
+- JDK 17, for example `C:\Program Files\Eclipse Adoptium\jdk-17.0.20.101-hotspot`. Set `JAVA_HOME` to it before you run `gradlew`. Do not use the JDK in Android Studio's `jbr` folder: it is now JDK 25, and Gradle 8.11.1 fails on it with the error "25.0.4".
 - Android SDK with platform `android-35` and build tools 34 or later.
 - Gradle comes with the wrapper (`gradlew`). It downloads Gradle 8.11.1 on the first run.
 
@@ -36,17 +36,17 @@ The unit tests cover the cache index, Range parsing, response plans, request rou
 
 ## Point a debug build to a local server
 
-A release build always opens `https://tv.barvysta.com.ua/s`. A debug build opens the URL in the `displayUrl` Gradle property. A debug build also allows plain `http`.
+A release build always opens `https://tv.barvysta.com.ua/s/`. A debug build opens the URL in the `displayUrl` Gradle property. A debug build also allows plain `http`.
 
 1. Find the LAN IP address of the PC, for example `192.168.1.10`.
 2. Start the web project so that it listens on the LAN, not only on 127.0.0.1. For example: `npx wrangler pages dev dist --ip 0.0.0.0 --port 8788`.
 3. Build the app with the URL:
 
 ```powershell
-.\gradlew.bat assembleDebug -PdisplayUrl=http://192.168.1.10:8788/s
+.\gradlew.bat assembleDebug -PdisplayUrl=http://192.168.1.10:8788/s/
 ```
 
-To keep the URL, put `displayUrl=http://192.168.1.10:8788/s` in `android/local.properties`. The Android emulator reaches the PC at `http://10.0.2.2:8788/s`.
+To keep the URL, put `displayUrl=http://192.168.1.10:8788/s/` in `android/local.properties`. The Android emulator reaches the PC at `http://10.0.2.2:8788/s/`. End the URL with a slash: the server redirects `/s` to `/s/`, and the app does not save a page that it gets through a redirect.
 
 A debug build turns on WebView remote debugging. Open `chrome://inspect` on the PC to see the page console.
 
