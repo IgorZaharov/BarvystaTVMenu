@@ -40,7 +40,7 @@ Owners and administrators of @barvysta_bot sign in through the bot. The bot and 
 npx wrangler pages secret put TV_ADMIN_SECRET
 ```
 
-With the secret, the TVs also read `GET /v1/tv/menu` from the mobile API. That menu has the seasonal categories that are out of their dates, so a page can show a fixed season. Until that route exists, the TVs use the public menu.
+With the secret, the TVs also read `GET /v1/tv/menu` from the mobile API (`apps/api/src/tv/routes.ts` in BarvystaBarystaMobile). That menu has the seasonal categories that are out of their dates, with `shown: false`, so a page can show a fixed season. If the secret is not set, or the route fails, the TVs use the public menu `GET /v1/menu`.
 
 ## Production
 
